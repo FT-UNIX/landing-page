@@ -1,0 +1,84 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main" class="a-main">
+    <form class="a-main" action="{{if .P}}/admin/posts/{{.P.ID}}{{else}}/admin/posts{{end}}" method="post" id="editor"{{if .P}} data-autosave="/admin/posts/{{.P.ID}}/autosave"{{end}} data-render="/admin/render" data-csrf="{{.CSRF}}">
+    {{template "csrf" .CSRF}}
+    <header class="a-top">
+      <a class="u-small" href="/admin/">← posts</a>
+      <span class="c-status-label c-status-label--{{.Status}}">{{.Status}}</span>
+      <div class="a-top__actions">
+        <button class="c-btn c-btn--sm c-btn--ghost" type="submit" name="do" value="save">{{if eq .Status "draft"}}Save draft{{else}}Save changes{{end}}</button>
+        {{if .P}}<button class="c-btn c-btn--sm c-btn--ghost" type="submit" name="do" value="preview">Preview</button>{{end}}
+        {{if eq .Status "draft"}}
+        <span class="c-split"><button class="c-btn c-btn--sm" type="submit" name="do" value="publish">Publish</button><button class="c-btn c-btn--sm" type="submit" name="do" value="schedule">Schedule…</button></span>
+        {{else}}
+        <button class="c-btn c-btn--sm" type="submit" name="do" value="update">Update</button>
+        {{end}}
+      </div>
+    </header>
+    {{if .Error}}<p class="c-notice c-notice--error" role="alert"><span class="c-notice__label">Not saved.</span><span>{{.Error}}</span></p>{{end}}
+    {{if and .P (ne .Status "draft")}}
+    {{if .P.HasDraft}}<p class="c-notice c-notice--warn" role="status"><span class="c-notice__label">{{if eq .Status "scheduled"}}Scheduled.{{else}}Published.{{end}}</span><span>Your changes are saved as a draft copy. They go live when you click Update.</span><span class="c-notice__actions"><button class="c-btn c-btn--sm c-btn--quiet" type="submit" formaction="/admin/posts/{{.P.ID}}/discard">Discard changes</button></span></p>
+    {{else}}<p class="c-notice" role="status"><span class="c-notice__label">{{if eq .Status "scheduled"}}Scheduled for {{datetime (deref .P.PublishAt)}} (Lisbon).{{else}}Published.{{end}}</span><span>Edits are kept in a draft copy until you click Update.</span><span class="c-notice__actions">{{if eq .Status "published"}}<a class="c-btn c-btn--sm c-btn--quiet" href="/blog/{{.P.Slug}}/">View post</a>{{end}}<button class="c-btn c-btn--sm c-btn--quiet" type="submit" formaction="/admin/posts/{{.P.ID}}/unpublish">{{if eq .Status "scheduled"}}Unschedule{{else}}Unpublish{{end}}</button></span></p>{{end}}
+    {{end}}
+
+    <div class="e-layout">
+      <div class="e-main">
+        <label class="u-sr" for="title">Title</label>
+        <input class="e-title" id="title" name="title" value="{{.C.Title}}" placeholder="Title" required maxlength="200">
+        <div class="e-panes">
+          <div class="e-pane">
+            <label class="u-sr" for="body">Post body, Markdown</label>
+            <textarea class="e-source" id="body" name="body" spellcheck="true">{{.C.Body}}</textarea>
+          </div>
+          <div class="e-pane">
+            <div class="e-pane__label"><span>preview</span><span>as on the blog{{if not .C.Body}}, after saving{{end}}</span></div>
+            <div class="e-preview">
+              <div class="c-prose" id="preview">{{.PreviewHTML}}</div>
+            </div>
+          </div>
+        </div>
+        <div class="c-status e-status">
+          <span class="c-status__mode">-- INSERT --</span>
+          <span class="c-status__mid" aria-live="polite" id="savestate">autosave off: save with the "{{if eq .Status "draft"}}Save draft{{else}}Save changes{{end}}" button</span>
+          <span class="c-status__pos" id="words">{{.Words}} words</span>
+        </div>
+      </div>
+      <div class="e-side">
+        <h2>~/details</h2>
+        <div class="c-field">
+          <label for="slug">slug</label>
+          <input class="c-input" id="slug" name="slug" value="{{.C.Slug}}" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" aria-describedby="slug-hint">
+          <span class="c-field__hint" id="slug-hint">{{if .C.Slug}}/blog/{{.C.Slug}}/{{else}}Made from the title if left empty.{{end}}</span>
+        </div>
+        <div class="c-field">
+          <label for="tags">tags</label>
+          <input class="c-input" id="tags" name="tags" value="{{.TagText}}" placeholder="ricing, beginners" aria-describedby="tags-hint">
+          <span class="c-field__hint" id="tags-hint">Separate tags with commas.</span>
+        </div>
+        <div class="c-field">
+          <label for="excerpt">excerpt</label>
+          <textarea class="c-input" id="excerpt" name="excerpt" rows="3" maxlength="500" aria-describedby="excerpt-hint">{{.C.Summary}}</textarea>
+          <span class="c-field__hint" id="excerpt-hint">Shown in lists and link previews. One or two sentences.</span>
+        </div>
+        <div class="c-field">
+          <label for="cover">cover image</label>
+          <select class="c-input" id="cover" name="cover" aria-describedby="cover-hint">
+            <option value="0">none</option>
+            {{$cov := .C.CoverID}}{{range .Media}}<option value="{{.ID}}"{{if eq .ID $cov}} selected{{end}}>{{.OrigName}} ({{.Width}}x{{.Height}})</option>{{end}}
+          </select>
+          {{with .Cover}}<div class="e-cover"><img src="/media/{{.Name}}" alt="{{.Alt}}"></div>{{end}}
+          <span class="c-field__hint" id="cover-hint">Upload in <a href="/admin/media">media</a>. At least 1200x630.</span>
+        </div>
+        <h2>~/before publishing</h2>
+        <ul class="e-checklist">
+          {{range .Checks}}<li{{if not .OK}} class="is-todo"{{end}}><a href="#{{.Field}}">{{.Text}}</a></li>{{end}}
+        </ul>
+        {{if .P}}<h2>~/danger</h2>
+        <a class="c-btn c-btn--sm c-btn--danger" href="/admin/posts/{{.P.ID}}/delete">Delete post</a>{{end}}
+      </div>
+    </div>
+    </form>
+    </main>
+    {{template "notice" .}}
+{{template "aend" .}}

@@ -1,0 +1,13 @@
+{{template "boxhead" .}}
+      <p class="c-prompt"><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">sudo -v</span></p>
+      {{if .Login}}
+      <p class="l-code">{{.Login}} is not in the sudoers file.</p>
+      <h1>No admin access</h1>
+      <p>You are signed in as <strong>{{.Login}}</strong>, but your Clubroom account doesn't have content permissions in the UNIX Club. Ask <strong>mju-ferr</strong> or <strong>rucosta</strong> to give you a role with them.</p>
+      <div class="c-btns"><form action="/auth/logout" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="c-btn c-btn--ghost" type="submit">Sign out</button></form><a class="c-btn c-btn--quiet" href="/">Back to the site</a></div>
+      {{else}}
+      <h1>Not allowed</h1>
+      <p>This needs a signed-in club admin.</p>
+      <div class="c-btns"><a class="c-btn" href="/admin/login">Sign in</a><a class="c-btn c-btn--quiet" href="/">Back to the site</a></div>
+      {{end}}
+{{template "boxend" .}}

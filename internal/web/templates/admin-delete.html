@@ -1,0 +1,19 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><a class="u-small" href="/admin/posts/{{.P.ID}}">← back to the post</a></header>
+    <div class="a-body">
+      <form class="c-dialog c-dialog--page" role="alertdialog" action="/admin/posts/{{.P.ID}}/delete" method="post" aria-labelledby="dlg-d" aria-describedby="dlg-dd">
+        {{template "csrf" .CSRF}}
+        <div class="c-dialog__body">
+          <h1 id="dlg-d" class="u-h-sm">Delete this post?</h1>
+          <p id="dlg-dd"><strong>{{.P.Title}}</strong> moves to the trash{{if .P.PublishAt}} and leaves the blog at once{{end}}. You can restore it for 30 days. After that it is gone for good.</p>
+        </div>
+        <div class="c-dialog__actions">
+          <a class="c-btn c-btn--ghost" href="/admin/posts/{{.P.ID}}">Cancel</a>
+          <button class="c-btn c-btn--danger" type="submit">Move to trash</button>
+        </div>
+      </form>
+    </div>
+    </main>
+{{template "aend" .}}

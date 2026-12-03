@@ -1,0 +1,19 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><a class="u-small" href="/admin/tokens">← api tokens</a></header>
+    <div class="a-body">
+      <form class="c-dialog c-dialog--page" role="alertdialog" action="/admin/tokens/{{.T.ID}}/revoke" method="post" aria-labelledby="dlg-r" aria-describedby="dlg-rd">
+        {{template "csrf" .CSRF}}
+        <div class="c-dialog__body">
+          <h1 id="dlg-r" class="u-h-sm">Revoke "{{.T.Name}}"?</h1>
+          <p id="dlg-rd">Anything using this token stops working right away. This cannot be undone: you would create a new token instead. Drafts it made stay.</p>
+        </div>
+        <div class="c-dialog__actions">
+          <a class="c-btn c-btn--ghost" href="/admin/tokens">Cancel</a>
+          <button class="c-btn c-btn--danger" type="submit">Revoke token</button>
+        </div>
+      </form>
+    </div>
+    </main>
+{{template "aend" .}}

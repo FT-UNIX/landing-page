@@ -1,0 +1,105 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Title}}{{.Title}} · {{end}}UNIX Club</title>
+{{block "meta" .}}<meta name="description" content="A student club at 42 Lisboa for the UNIX philosophy, customization, and ricing.">
+<meta property="og:site_name" content="UNIX Club">
+<meta property="og:title" content="{{if .Title}}{{.Title}}{{else}}UNIX Club{{end}}">
+<meta property="og:description" content="A student club at 42 Lisboa for the UNIX philosophy, customization, and ricing.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{.Origin}}{{.Path}}">
+<meta property="og:image" content="{{.Origin}}/brand/assets/social/uc-og-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">{{end}}
+<link rel="icon" href="/brand/assets/favicon/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/assets/favicon/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/assets/favicon/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="UNIX Club blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/brand/tokens/fonts.css">
+<link rel="stylesheet" href="/brand/tokens/brand.css">
+<link rel="stylesheet" href="/static/design.css">
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<a class="c-skip" href="#main">Skip to content</a>
+{{end}}
+
+{{define "tabs"}}<ul class="c-tabs">
+  <li><a href="/"{{if eq .Nav "home"}} aria-current="page"{{end}}><span class="c-tabs__n" aria-hidden="true">0:</span>home</a></li>
+  <li><a href="/#about"><span class="c-tabs__n" aria-hidden="true">1:</span>about</a></li>
+  <li><a href="/#activities"><span class="c-tabs__n" aria-hidden="true">2:</span>activities</a></li>
+  <li><a href="/#join"><span class="c-tabs__n" aria-hidden="true">3:</span>join</a></li>
+  <li><a href="/#projects"><span class="c-tabs__n" aria-hidden="true">4:</span>projects</a></li>
+  <li><a href="/blog/"{{if eq .Nav "blog"}} aria-current="page"{{end}}><span class="c-tabs__n" aria-hidden="true">5:</span>blog</a></li>
+</ul>{{end}}
+
+{{define "theme"}}<fieldset class="c-theme">
+  <legend>theme</legend>
+  <span class="c-theme__opts">
+    <button type="button" data-theme-set="system" aria-pressed="true">system</button>
+    <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+    <button type="button" data-theme-set="light" aria-pressed="false">light</button>
+  </span>
+</fieldset>{{end}}
+
+{{define "header"}}<header class="c-header">
+  <div class="c-wrap c-header__inner">
+    <a class="c-brand" href="/">
+      <span class="c-brand__lockup"><img class="u-on-dark" src="/brand/assets/lockup/svg/uc-lockup-full-color-on-dark.svg" alt="UNIX Club" width="143" height="24"><img class="u-on-light" src="/brand/assets/lockup/svg/uc-lockup-full-color-on-light.svg" alt="UNIX Club" width="143" height="24"></span>
+    </a>
+    <div class="c-header__nav">
+      <nav aria-label="Main">{{template "tabs" .}}</nav>
+      {{template "theme"}}
+    </div>
+    <details class="c-menu">
+      <summary>menu</summary>
+      <div class="c-menu__panel">
+        <nav aria-label="Main">{{template "tabs" .}}</nav>
+        {{template "theme"}}
+      </div>
+    </details>
+  </div>
+</header>{{end}}
+
+{{define "footer"}}<footer class="c-footer">
+  <div class="c-wrap c-footer__grid">
+    <div class="c-footer__about">
+      <p class="c-footer__brand"><img src="/brand/assets/avatar/svg/uc-avatar-full-color.svg" alt="" width="28" height="28">UNIX Club</p>
+      <p>A student club at 42 Lisboa.<br>Not an official 42 product.</p>
+    </div>
+    <nav aria-labelledby="f-brand">
+      <h2 id="f-brand">brand</h2>
+      <ul>
+        <li><a href="/brand/">Brand guidelines</a></li>
+        <li><a href="/brand/unixclub-brand-guidelines.pdf">PDF</a></li>
+        <li><a href="/brand/assets/">Logo and assets</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-comm">
+      <h2 id="f-comm">community</h2>
+      <ul>
+        <li><a href="https://discord.gg/7EAY2dJEwp">Discord</a></li>
+        <li><a href="https://42clubroom.ensui.dev/clubs/unix-club">Virtual Clubroom</a></li>
+        <li><a href="https://github.com/FT-UNIX">GitHub</a></li>
+        <li><a href="/blog/feed.xml">Atom feed</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="c-status">
+    <span class="c-status__mode">-- NORMAL --</span>
+    <span class="c-status__mid">~/unix_club &nbsp; code AGPL-3.0 · posts CC BY-SA 4.0</span>
+    <span class="c-status__pos">:q</span>
+  </div>
+</footer>
+</body>
+</html>{{end}}
+
+{{define "postitem"}}<li>
+  <div class="c-post-meta"><time datetime="{{iso .Date}}">{{date .Date}}</time><span>by {{.Author}}</span><span>{{.Minutes}} min read</span></div>
+  <h2><a href="/blog/{{.Slug}}/">{{.Title}}</a></h2>
+  <p>{{.Excerpt}}</p>
+  {{if .Tags}}<div class="c-tags">{{range .Tags}}<a class="c-tag" href="/blog/tags/{{.}}/">{{.}}</a>{{end}}</div>{{end}}
+</li>{{end}}
+
+{{define "meetup"}}{{if .}}<p class="c-meetup"><span class="c-meetup__label">next meetup</span><span><time datetime="{{.Attr}}">{{.Label}}</time>{{if .Text}} · {{.Text}}{{end}}</span></p>{{end}}{{end}}

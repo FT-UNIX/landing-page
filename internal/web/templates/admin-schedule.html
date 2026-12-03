@@ -1,0 +1,26 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><a class="u-small" href="/admin/posts/{{.P.ID}}">← back to the post</a></header>
+    <div class="a-body">
+      <form class="c-dialog c-dialog--page" action="/admin/posts/{{.P.ID}}/schedule" method="post" aria-labelledby="dlg-s">
+        {{template "csrf" .CSRF}}
+        <div class="c-dialog__body">
+          <h1 id="dlg-s" class="u-h-sm">Schedule this post</h1>
+          <p><strong>{{.C.Title}}</strong> goes live on the blog and in the feed at the time you pick.</p>
+          {{if .Error}}<p class="c-notice c-notice--error" role="alert"><span>{{.Error}}</span></p>{{end}}
+          {{if .Blocked}}<div class="c-notice c-notice--warn"><span class="c-notice__label">To fix first:</span>{{range .Blocked}}<a href="/admin/posts/{{$.P.ID}}#{{.Field}}">{{.Text}}</a> {{end}}</div>{{end}}
+          <div class="c-grid c-grid--2">
+            <div class="c-field"><label for="sd">date</label><input class="c-input" id="sd" name="date" type="date" value="{{.Date}}" required></div>
+            <div class="c-field"><label for="st">time</label><input class="c-input" id="st" name="time" type="time" value="{{.Time}}" required></div>
+          </div>
+          <p class="c-field__hint">Lisbon time. You can unschedule or change it any time before then.</p>
+        </div>
+        <div class="c-dialog__actions">
+          <a class="c-btn c-btn--ghost" href="/admin/posts/{{.P.ID}}">Cancel</a>
+          <button class="c-btn" type="submit"{{if .Blocked}} disabled{{end}}>Schedule</button>
+        </div>
+      </form>
+    </div>
+    </main>
+{{template "aend" .}}

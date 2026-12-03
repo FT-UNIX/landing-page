@@ -1,0 +1,32 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><h1>Audit log</h1><div class="a-top__actions"><span class="u-muted u-small">Every change, newest first. Read only.</span></div></header>
+    <div class="a-body">
+      <form class="c-filter" action="/admin/audit" method="get">
+        <label class="u-sr" for="aw">Filter by who</label>
+        <select class="c-select c-input--search" id="aw" name="who">
+          <option value=""{{if eq .Who ""}} selected{{end}}>everyone</option>
+          {{$who := .Who}}{{range .People}}<option value="{{.}}"{{if eq . $who}} selected{{end}}>{{.}}</option>{{end}}
+          <option value="tokens"{{if eq .Who "tokens"}} selected{{end}}>tokens</option>
+        </select>
+        <button class="c-btn c-btn--sm c-btn--ghost" type="submit">Filter</button>
+      </form>
+      {{if .Rows}}
+      <div class="c-table-wrap">
+      <table class="c-table c-audit">
+        <caption class="u-sr">Audit log, newest first</caption>
+        <thead><tr><th scope="col">when</th><th scope="col">who</th><th scope="col">action</th><th scope="col">target</th><th scope="col">detail</th></tr></thead>
+        <tbody>
+        {{range .Rows}}<tr><td data-label="when"><time datetime="{{iso .At}}">{{datetime .At}}</time></td><td data-label="who">{{.Who}}</td><td data-label="action"><strong>{{.Words}}</strong></td><td data-label="target">{{.Target}}</td><td data-label="detail" class="c-audit__detail"{{if and .Raw (ne .Raw .Detail)}} title="{{.Raw}}"{{end}}>{{.Detail}}{{with .When}} <time datetime="{{iso .}}">{{datetime .}}</time>{{end}}</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+      </div>
+      {{if or .Newer .Older}}<nav class="c-pager" aria-label="Pages">{{if .Newer}}<a class="c-pager__step" href="{{.Newer}}">← newer</a>{{else}}<a class="c-pager__step" aria-disabled="true">← newer</a>{{end}}{{if .Older}}<a class="c-pager__step" href="{{.Older}}">older →</a>{{else}}<a class="c-pager__step" aria-disabled="true">older →</a>{{end}}</nav>{{end}}
+      {{else}}
+      <div class="c-empty"><p class="c-empty__cmd">grep: no match</p><h2 class="u-h-sm">Nothing logged{{if .Who}} for {{.Who}}{{end}}</h2></div>
+      {{end}}
+    </div>
+    </main>
+{{template "aend" .}}

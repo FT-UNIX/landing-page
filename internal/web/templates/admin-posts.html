@@ -1,0 +1,53 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top">
+      <h1>Posts</h1>
+      <div class="a-top__actions"><a class="c-btn c-btn--sm" href="/admin/posts/new">New post</a></div>
+    </header>
+    <div class="a-body">
+      {{if .Counts.All}}
+      <form class="c-filter" action="/admin/" method="get" role="search">
+        <nav class="c-seg" aria-label="Filter by status">
+          <a href="/admin/"{{if eq .Status ""}} aria-current="page"{{end}}>all {{.Counts.All}}</a><a href="/admin/?status=draft"{{if eq .Status "draft"}} aria-current="page"{{end}}>draft {{.Counts.Draft}}</a><a href="/admin/?status=scheduled"{{if eq .Status "scheduled"}} aria-current="page"{{end}}>scheduled {{.Counts.Scheduled}}</a><a href="/admin/?status=published"{{if eq .Status "published"}} aria-current="page"{{end}}>published {{.Counts.Published}}</a>
+        </nav>
+        {{if .Status}}<input type="hidden" name="status" value="{{.Status}}">{{end}}
+        <label class="u-sr" for="q">Search posts by title</label>
+        <input class="c-input c-input--search" id="q" name="q" type="search" placeholder="search titles" value="{{.Q}}">
+      </form>
+      {{if .Posts}}
+      <div class="c-table-wrap">
+      <table class="c-table">
+        <caption class="u-sr">Posts, most recently changed first</caption>
+        <thead><tr><th scope="col">title</th><th scope="col">status</th><th scope="col">author</th><th scope="col">date</th><th scope="col"><span class="u-sr">actions</span></th></tr></thead>
+        <tbody>
+        {{range .Posts}}{{$st := .Status $.Now}}
+        <tr>
+          <td><a href="/admin/posts/{{.ID}}">{{.Title}}</a>{{if .HasDraft}} <span class="c-tag">changes not live</span>{{end}}</td>
+          <td data-label="status"><span class="c-status-label c-status-label--{{$st}}">{{$st}}</span></td>
+          <td data-label="author">{{.Author}}</td>
+          <td data-label="date" class="u-num">{{if .PublishAt}}{{datetime (deref .PublishAt)}}{{else}}edited {{datetime .UpdatedAt}}{{end}}</td>
+          <td class="c-table__actions"><a class="c-btn c-btn--sm c-btn--ghost" href="/admin/posts/{{.ID}}">Edit<span class="u-sr">: {{.Title}}</span></a></td>
+        </tr>{{end}}
+        </tbody>
+      </table>
+      </div>
+      {{else}}
+      <div class="c-empty">
+        <p class="c-empty__cmd">grep: no match</p>
+        <h2 class="u-h-sm">No posts match{{if .Q}} <code>{{.Q}}</code>{{end}}</h2>
+        <a class="c-btn c-btn--ghost" href="/admin/">Clear search</a>
+      </div>
+      {{end}}
+      {{else}}
+      <div class="c-empty">
+        <p class="c-empty__cmd">ls: no posts yet</p>
+        <h2 class="u-h-sm">Nothing here yet</h2>
+        <p class="u-muted u-body-text">Posts you write show up here, drafts included.</p>
+        <a class="c-btn" href="/admin/posts/new">Write the first post</a>
+      </div>
+      {{end}}
+    </div>
+    </main>
+    {{template "notice" .}}
+{{template "aend" .}}

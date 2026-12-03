@@ -1,0 +1,21 @@
+{{template "head" .}}
+{{template "header" .}}
+
+<main id="main">
+  <section class="c-error">
+    <div class="c-wrap">
+      <div class="c-window u-narrow">
+        <div class="c-window__bar"><span class="c-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="c-window__title">clubs@42lisboa: ~</span></div>
+        <div class="c-window__body">
+          <p class="c-prompt"><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">cat {{.Name}}</span></p>
+          <p class="u-muted">cat: {{.Name}}: No such file or directory</p>
+          <h1>Page not found</h1>
+          <p class="u-body-text">The link may be old, or the page has moved. These work:</p>
+          <div class="c-btns"><a class="c-btn" href="/">Home</a><a class="c-btn c-btn--ghost" href="/blog/">Blog</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+{{template "footer" .}}

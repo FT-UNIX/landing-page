@@ -1,0 +1,43 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><h1>API tokens</h1></header>
+    <div class="a-body">
+      {{if .Secret}}
+      <div class="c-window c-secret" role="region" aria-labelledby="sec-t">
+        <div class="c-window__bar"><span class="c-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="c-window__title">new token</span><span></span></div>
+        <div class="c-window__body">
+          <h2 id="sec-t" class="u-h-sm">Copy this token now</h2>
+          <p class="u-body-text">This is the only time it is shown. If you lose it, revoke it and create a new one.</p>
+          <div class="c-secret__row">
+            <label class="u-sr" for="secret">Token</label>
+            <input class="c-input c-secret__value" id="secret" readonly value="{{.Secret}}" data-copy-name="the token">
+          </div>
+          <p class="u-small u-muted u-mt-2">Send it in the <code>Authorization: Bearer</code> header. It can create and edit drafts and upload images, nothing more.</p>
+          <p class="u-mt-2"><a class="c-btn c-btn--sm c-btn--ghost" href="/admin/tokens">I've copied it</a></p>
+        </div>
+      </div>
+      {{end}}
+      <p class="u-muted u-body-text a-measure">A token lets a script or another tool work on <strong>drafts</strong> through the API. Tokens can create and edit drafts and upload images. They can't publish, delete, or change a published post. Give each tool its own token, so you can revoke one without breaking the others. A token stops working if its owner has not signed in as an admin for 30 days.</p>
+      {{if .Error}}<p class="c-notice c-notice--error" role="alert"><span>{{.Error}}</span></p>{{end}}
+      <form class="c-filter u-mt-2" action="/admin/tokens" method="post">
+        {{template "csrf" .CSRF}}
+        <label class="u-sr" for="tn">Token name</label>
+        <input class="c-input c-input--search" id="tn" name="name" placeholder="name, e.g. socials drafts" maxlength="60" required>
+        <button class="c-btn c-btn--sm" type="submit">Create token</button>
+      </form>
+      {{if .Tokens}}
+      <div class="c-table-wrap">
+      <table class="c-table">
+        <caption class="u-sr">API tokens</caption>
+        <thead><tr><th scope="col">name</th><th scope="col">created</th><th scope="col">last used</th><th scope="col"><span class="u-sr">actions</span></th></tr></thead>
+        <tbody>
+        {{range .Tokens}}<tr><td>{{.Name}}{{if eq .ID $.NewID}} <span class="c-tag c-tag--accent">new</span>{{end}}{{if .Revoked}} <span class="c-tag">revoked</span>{{end}}</td><td data-label="created" class="u-num">{{date .Created}} by {{.Owner}}</td><td data-label="last used" class="u-num">{{if .LastUsed}}{{datetime (deref .LastUsed)}}{{else}}never{{end}}</td><td class="c-table__actions">{{if not .Revoked}}<a class="c-btn c-btn--sm c-btn--danger" href="/admin/tokens/{{.ID}}/revoke">Revoke<span class="u-sr">: {{.Name}}</span></a>{{end}}</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+      </div>
+      {{end}}
+    </div>
+    </main>
+{{template "aend" .}}

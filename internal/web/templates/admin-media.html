@@ -1,0 +1,41 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><h1>Media</h1></header>
+    <div class="a-body">
+      <form class="m-drop" action="/admin/media" method="post" enctype="multipart/form-data" id="upload">
+        {{template "csrf" .CSRF}}
+        <p><strong>Upload an image</strong>: <label class="c-btn c-btn--sm c-btn--ghost" for="up">choose a file</label><input class="u-sr" id="up" name="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></p>
+        <p class="u-muted u-small">JPEG, PNG, WebP or GIF. Up to 5 MB each. Camera data and location are removed.</p>
+        <div class="c-field a-form"><label for="alt">alt text</label><input class="c-input" id="alt" name="alt" maxlength="300" placeholder="What the image shows" aria-describedby="alt-hint"><span class="c-field__hint" id="alt-hint">Describe what the image shows, for people who can't see it. You can change it later.</span></div>
+        <p class="u-mt-2"><button class="c-btn c-btn--sm" type="submit">Upload</button></p>
+      </form>
+      {{range .Results}}{{if .Err}}<div class="c-notice c-notice--error" role="alert"><span class="c-notice__label">{{.Name}}</span><span>{{.Err}}.</span></div>
+      {{else}}<div class="c-notice" role="status"><span class="c-notice__label">{{.Name}}</span><span>uploaded.</span></div>{{end}}{{end}}
+      {{if .Items}}
+      <ul class="m-grid c-links" aria-label="Uploaded images">
+        {{range .Items}}<li class="m-item">
+          <div class="m-item__img"><img src="/media/{{.Name}}" alt="" loading="lazy"></div>
+          <div class="m-item__meta">
+            <span class="m-item__name">{{.OrigName}}</span>
+            <span class="u-muted">{{kb .Size}} · {{.Width}}x{{.Height}} · {{if .UsedIn}}used in {{.UsedIn}} post{{if ne .UsedIn 1}}s{{end}}{{else}}not used{{end}}</span>
+            {{if not .Alt}}<span class="c-field__error">no alt text</span>{{end}}
+            <label class="u-small" for="md-{{.ID}}">Markdown</label>
+            <input class="c-input c-secret__value" id="md-{{.ID}}" readonly value="![{{.Alt}}](/media/{{.Name}})" data-copy-name="{{.OrigName}}">
+            <form class="m-item__actions" action="/admin/media/{{.ID}}/alt" method="post">
+              {{template "csrf" $.CSRF}}
+              <label class="u-sr" for="alt-{{.ID}}">Alt text for {{.OrigName}}</label>
+              <input class="c-input" id="alt-{{.ID}}" name="alt" value="{{.Alt}}" maxlength="300" placeholder="alt text">
+              <button class="c-btn c-btn--sm c-btn--quiet" type="submit">Save alt<span class="u-sr">: {{.OrigName}}</span></button>
+              <a class="c-btn c-btn--sm c-btn--quiet" href="/admin/media/{{.ID}}/delete">Delete<span class="u-sr">: {{.OrigName}}</span></a>
+            </form>
+          </div>
+        </li>
+        {{end}}
+      </ul>
+      {{else}}
+      <div class="c-empty"><p class="c-empty__cmd">ls: ~/media is empty</p><h2 class="u-h-sm">No images yet</h2></div>
+      {{end}}
+    </div>
+    </main>
+{{template "aend" .}}

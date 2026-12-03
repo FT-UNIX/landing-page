@@ -1,0 +1,15 @@
+{{template "boxhead" .}}
+      <p class="c-prompt"><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">login</span></p>
+      {{if .Error}}
+      <div class="c-notice c-notice--error" role="alert"><span class="c-notice__label">Sign-in did not finish.</span><span>Nothing was changed.</span></div>
+      <h1>Try again?</h1>
+      <p>You may have cancelled on Virtual Clubroom, or it took too long. Signing in again usually works.</p>
+      {{else}}
+      <h1>UNIX Club admin</h1>
+      <p>Sign in with your Virtual Clubroom account. Club admins can write and publish posts.</p>
+      {{end}}
+      {{if .Configured}}<a class="c-btn" href="/auth/login">Sign in with Virtual Clubroom</a>
+      {{else}}<p class="c-notice c-notice--warn"><span class="c-notice__label">Not set up yet.</span><span>Sign-in with Virtual Clubroom is not configured on this server.</span></p>{{end}}
+      {{if .Error}}<p class="l-code">error: {{.Error}} (for reporting a problem)</p>{{end}}
+      <p class="u-small"><a href="/">Back to the site</a></p>
+{{template "boxend" .}}

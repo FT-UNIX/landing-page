@@ -1,0 +1,22 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><h1>Trash</h1><div class="a-top__actions"><span class="u-muted u-small">Posts here are deleted for good after 30 days.</span></div></header>
+    <div class="a-body">
+      {{if .Posts}}
+      <div class="c-table-wrap">
+      <table class="c-table">
+        <caption class="u-sr">Deleted posts</caption>
+        <thead><tr><th scope="col">title</th><th scope="col">deleted</th><th scope="col">gone for good in</th><th scope="col"><span class="u-sr">actions</span></th></tr></thead>
+        <tbody>
+        {{range .Posts}}<tr><td>{{.Title}}</td><td data-label="deleted" class="u-num">{{datetime (deref .DeletedAt)}}, by {{.DeletedBy}}</td><td data-label="gone in" class="u-num">{{daysLeft .DeletedAt}} days</td><td class="c-table__actions"><form action="/admin/posts/{{.ID}}/restore" method="post">{{template "csrf" $.CSRF}}<button class="c-btn c-btn--sm c-btn--ghost" type="submit">Restore<span class="u-sr">: {{.Title}}</span></button></form></td></tr>
+        {{end}}
+        </tbody>
+      </table>
+      </div>
+      {{else}}
+      <div class="c-empty"><p class="c-empty__cmd">ls: ~/.trash is empty</p><h2 class="u-h-sm">Nothing in the trash</h2></div>
+      {{end}}
+    </div>
+    </main>
+{{template "aend" .}}

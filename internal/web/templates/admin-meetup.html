@@ -1,0 +1,30 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><h1>Next meetup</h1></header>
+    <div class="a-body">
+      <form class="a-form" action="/admin/meetup" method="post">
+        {{template "csrf" .CSRF}}
+        <p class="u-muted u-body-text">Shown on the landing page, in the hero and in the join section. It disappears by itself once the date has passed.</p>
+        {{if .Error}}<p class="c-notice c-notice--error" role="alert"><span>{{.Error}}</span></p>{{end}}
+        {{if .Saved}}<p class="c-notice" role="status"><span class="c-notice__label">Saved.</span><span>The landing page shows it now.</span></p>{{end}}
+        {{if .Past}}<p class="c-notice c-notice--warn" role="status"><span>This date has passed, so the line is hidden. Set the next one.</span></p>{{end}}
+        <div class="c-grid c-grid--2">
+          <div class="c-field"><label for="md">date</label><input class="c-input" id="md" name="date" type="date" value="{{.Date}}" required></div>
+          <div class="c-field"><label for="mt">time</label><input class="c-input" id="mt" name="time" type="time" value="{{.Time}}" required></div>
+        </div>
+        <div class="c-field">
+          <label for="mx">text</label>
+          <input class="c-input" id="mx" name="text" value="{{.Text}}" maxlength="80" aria-describedby="mx-hint">
+          <span class="c-field__hint" id="mx-hint">Where, or what it is about. Up to 80 characters. Lisbon time.</span>
+        </div>
+        {{with .Sample}}<span class="c-field__label">how it looks</span>
+        <p class="c-meetup u-mt-1"><span class="c-meetup__label">next meetup</span><span><time datetime="{{.Attr}}">{{.Label}}</time>{{if .Text}} · {{.Text}}{{end}}</span></p>{{end}}
+        <div class="c-btns u-mt">
+          <button class="c-btn" type="submit">Save</button>
+          <button class="c-btn c-btn--quiet" type="submit" name="clear" value="1" formnovalidate>Remove the meetup line</button>
+        </div>
+      </form>
+    </div>
+    </main>
+{{template "aend" .}}

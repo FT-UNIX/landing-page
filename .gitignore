@@ -1,0 +1,12 @@
+# Runtime data: the database and uploads live outside git.
+/data/
+*.db
+*.db-wal
+*.db-shm
+# Copied in at build time from the brand kit (scripts/sync-design.sh).
+/brand/
+# Build output and local secrets.
+/bin/
+*.secret
+secret*.txt
+.env

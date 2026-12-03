@@ -1,0 +1,20 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><a class="u-small" href="/admin/posts/{{.P.ID}}">← back to the post</a></header>
+    <div class="a-body">
+      <div class="c-dialog c-dialog--page" role="region" aria-labelledby="dlg-t">
+        <div class="c-dialog__body">
+          <h1 id="dlg-t" class="u-h-sm">Publish this post?</h1>
+          <p><strong>{{.C.Title}}</strong> will appear on the blog and in the feed. You get {{.Delay}} seconds to undo.</p>
+          {{if .Blocked}}<div class="c-notice c-notice--warn"><span class="c-notice__label">{{len .Blocked}} thing{{if ne (len .Blocked) 1}}s{{end}} to fix first:</span>{{range .Blocked}}<a href="/admin/posts/{{$.P.ID}}#{{.Field}}">{{.Text}}</a> {{end}}</div>{{end}}
+        </div>
+        <form class="c-dialog__actions" action="/admin/posts/{{.P.ID}}/publish" method="post">
+          {{template "csrf" .CSRF}}
+          <a class="c-btn c-btn--ghost" href="/admin/posts/{{.P.ID}}">Cancel</a>
+          <button class="c-btn" type="submit"{{if .Blocked}} disabled{{end}}>Publish</button>
+        </form>
+      </div>
+    </div>
+    </main>
+{{template "aend" .}}

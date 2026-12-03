@@ -1,0 +1,19 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><a class="u-small" href="/admin/media">← media</a></header>
+    <div class="a-body">
+      <form class="c-dialog c-dialog--page" role="alertdialog" action="/admin/media/{{.M.ID}}/delete" method="post" aria-labelledby="dlg-m" aria-describedby="dlg-md">
+        {{template "csrf" .CSRF}}
+        <div class="c-dialog__body">
+          <h1 id="dlg-m" class="u-h-sm">Delete {{.M.OrigName}}?</h1>
+          <p id="dlg-md">{{if .M.UsedIn}}It is used in {{.M.UsedIn}} post{{if ne .M.UsedIn 1}}s{{end}}. Those posts will show a broken image until you edit them. {{end}}The file is deleted for good. This cannot be undone.</p>
+        </div>
+        <div class="c-dialog__actions">
+          <a class="c-btn c-btn--ghost" href="/admin/media">Cancel</a>
+          <button class="c-btn c-btn--danger" type="submit">Delete image</button>
+        </div>
+      </form>
+    </div>
+    </main>
+{{template "aend" .}}

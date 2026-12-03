@@ -1,0 +1,76 @@
+{{define "ahead"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{if .Title}}{{.Title}} · {{end}}UNIX Club admin</title>
+<link rel="icon" href="/brand/assets/favicon/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/assets/favicon/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/brand/tokens/fonts.css">
+<link rel="stylesheet" href="/brand/tokens/brand.css">
+<link rel="stylesheet" href="/static/design.css">
+<script src="/static/theme.js"></script>
+<script src="/static/admin.js" defer></script>
+</head>
+<body>
+<a class="c-skip" href="#main">Skip to content</a>
+{{end}}
+
+{{define "rail"}}<div class="a-shell">
+  <aside class="a-rail">
+    <a class="c-brand" href="/admin/"><img src="/brand/assets/avatar/svg/uc-avatar-full-color.svg" alt="" width="28" height="28"><span>UNIX Club<small>admin</small></span></a>
+    <nav aria-label="Admin">
+    <ul class="a-nav">
+      <li><a href="/admin/"{{if eq .Nav "posts"}} aria-current="page"{{end}}><span>posts</span><span class="a-nav__count">{{.Counts.All}}<span class="u-sr"> items</span></span></a></li>
+      <li><a href="/admin/media"{{if eq .Nav "media"}} aria-current="page"{{end}}><span>media</span><span class="a-nav__count">{{.MediaCount}}<span class="u-sr"> items</span></span></a></li>
+      <li><a href="/admin/meetup"{{if eq .Nav "meetup"}} aria-current="page"{{end}}><span>meetup</span><span class="a-nav__count"></span></a></li>
+      <li><a href="/admin/tokens"{{if eq .Nav "tokens"}} aria-current="page"{{end}}><span>api tokens</span><span class="a-nav__count">{{.TokenCount}}<span class="u-sr"> items</span></span></a></li>
+      <li><a href="/admin/trash"{{if eq .Nav "trash"}} aria-current="page"{{end}}><span>trash</span><span class="a-nav__count">{{.Counts.Trash}}<span class="u-sr"> items</span></span></a></li>
+      <li><a href="/admin/audit"{{if eq .Nav "audit"}} aria-current="page"{{end}}><span>audit log</span><span class="a-nav__count"></span></a></li>
+    </ul>
+    </nav>
+    <div class="a-rail__foot">
+      <span class="a-rail__user">signed in as {{.Login}}</span>
+      <a href="/">view site</a>
+      <form action="/auth/logout" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="c-btn c-btn--sm c-btn--quiet" type="submit">sign out</button></form>
+    </div>
+  </aside>
+  <div class="a-main">
+{{end}}
+
+{{define "notice"}}{{with .Notice}}<div class="c-notice c-toast" role="status"><span class="c-notice__label">{{.Label}}</span><span>{{.Text}}</span><span class="c-notice__actions">{{if .UndoURL}}<form action="{{.UndoURL}}" method="post"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="c-btn c-btn--sm c-btn--ghost" type="submit">{{.UndoText}}</button></form>{{end}}{{if .ViewURL}}<a class="c-btn c-btn--sm c-btn--ghost" href="{{.ViewURL}}">View post</a>{{end}}</span></div>{{end}}{{end}}
+
+{{define "aend"}}  </div>
+</div>
+</body>
+</html>{{end}}
+
+{{define "csrf"}}<input type="hidden" name="csrf" value="{{.}}">{{end}}
+
+{{define "boxhead"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{.Title}} · UNIX Club admin</title>
+<link rel="icon" href="/brand/assets/favicon/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/brand/tokens/fonts.css">
+<link rel="stylesheet" href="/brand/tokens/brand.css">
+<link rel="stylesheet" href="/static/design.css">
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<a class="c-skip" href="#main">Skip to content</a>
+<main id="main" class="l-wrap">
+  <div class="c-window l-box">
+    <div class="c-window__bar"><span class="c-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="c-window__title">clubs@42lisboa: ~/admin</span></div>
+    <div class="c-window__body">
+{{end}}
+
+{{define "boxend"}}    </div>
+  </div>
+</main>
+</body>
+</html>{{end}}

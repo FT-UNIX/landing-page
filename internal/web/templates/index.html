@@ -1,0 +1,191 @@
+{{template "head" .}}
+{{template "header" .}}
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="c-hero" aria-labelledby="hero-title">
+    <div class="c-wrap">
+      <div class="c-window">
+        <div class="c-window__bar">
+          <span class="c-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="c-window__title">clubs@42lisboa: ~/unix_club</span>
+        </div>
+        <div class="c-window__body">
+          <p class="c-manhead" aria-hidden="true"><span>UNIX-CLUB(42)</span><span>Student club</span><span>UNIX-CLUB(42)</span></p>
+          <div class="c-hero__grid">
+            <div>
+              <p class="c-prompt"><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">man unix-club</span></p>
+              <h1 id="hero-title">UNIX Club</h1>
+              <p class="c-hero__tagline">A student club at 42 Lisboa for the UNIX philosophy, customization, and ricing.</p>
+              <p class="c-hero__words">Minimal. Deliberate. Open.</p>
+              <div class="c-btns">
+                <a class="c-btn" href="#join">How to join</a>
+                <a class="c-btn c-btn--ghost" href="#activities">What we do</a>
+              </div>
+              {{with .Meetup}}<p class="c-meetup u-mt"><span class="c-meetup__label">next meetup</span><span><time datetime="{{.Attr}}">{{.Label}}</time>{{if .Text}} · {{.Text}}{{end}}</span></p>{{end}}
+            </div>
+            <div class="c-hero__mark">
+              <img src="/brand/assets/avatar/svg/uc-avatar-full-color.svg" alt="" width="200" height="200">
+            </div>
+          </div>
+          <p class="c-prompt u-mt" aria-hidden="true"><span class="c-prompt__sign">❯</span><span class="c-cursor"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="c-section" id="about" aria-labelledby="about-title">
+    <div class="c-wrap">
+      <p class="c-prompt"><span class="c-prompt__path">~/unix_club</span><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">whoami</span></p>
+      <h2 id="about-title">Who we are</h2>
+      <div class="u-split">
+        <div>
+          <p class="c-lede">We are students at 42 Lisboa who like UNIX: the ideas behind it and the systems built on it. Linux, the BSDs and macOS all count. We meet, learn from each other and show what we have built.</p>
+          <p class="c-lede">If you have never opened a terminal, you are in the right place. Nobody here expects you to know anything yet.</p>
+        </div>
+        <div class="c-output">
+          <span class="c-output__label">output of <code>id</code></span>
+          <code>uid=1000(you) gid=42(unix-club)<br>groups=42(unix-club)</code><br>
+          <code class="com"># nobody here is root: every member<br># gets the same permissions</code>
+        </div>
+      </div>
+
+      <h3 class="u-mt">Three things we do</h3>
+      <div class="c-grid">
+        <article class="c-card">
+          <span class="c-card__n" aria-hidden="true">01</span>
+          <h3>Learn</h3>
+          <p>We explain the UNIX philosophy and Linux fundamentals, and help you get comfortable in the terminal.</p>
+        </article>
+        <article class="c-card">
+          <span class="c-card__n" aria-hidden="true">02</span>
+          <h3>Build and show</h3>
+          <p>Hands-on ricing, customization and dotfiles. Members present their own setups.</p>
+        </article>
+        <article class="c-card">
+          <span class="c-card__n" aria-hidden="true">03</span>
+          <h3>Help each other</h3>
+          <p>Stuck on the UNIX side of a project, like Born2beroot? We help you understand how it works. We are a place to learn, not a help desk, and we never hand out project solutions.</p>
+        </article>
+      </div>
+
+      <p class="c-note"><span class="c-note__label"># UNIX_CLUB:</span> we prefer free and open source solutions in everything we do. That means software, but also hardware and anything else where an open option exists.</p>
+    </div>
+  </section>
+
+  <!-- Activities -->
+  <section class="c-section" id="activities" aria-labelledby="act-title">
+    <div class="c-wrap">
+      <p class="c-prompt"><span class="c-prompt__path">~/unix_club</span><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">cat activities.md</span></p>
+      <h2 id="act-title">What we do</h2>
+      <div class="c-grid">
+        <article class="c-card c-card--feature">
+          <span class="c-tag c-tag--accent">monthly</span>
+          <h3 class="u-mt-2">The meetup</h3>
+          <p>Once a month, everyone together. We share ideas, discuss them and show what we have been working on. Topics are picked by poll on the community channel.</p>
+        </article>
+        <article class="c-card">
+          <h3>Ricing for newcomers</h3>
+          <p>Intro sessions on making your system look and work exactly how you want: colours, fonts, window manager, bar, terminal, prompt.</p>
+        </article>
+        <article class="c-card">
+          <h3>Theory sessions</h3>
+          <p>The UNIX philosophy and Linux fundamentals. Where it came from and why it still works.</p>
+        </article>
+        <article class="c-card">
+          <h3>Hands-on sessions</h3>
+          <p>Bring a laptop. Terminal comfort, dotfiles, window managers and whatever the poll picks.</p>
+        </article>
+      </div>
+
+      <h3 class="u-mt">Planned</h3>
+      <ul class="c-tree">
+        <li><span>setup contest <span class="c-tag c-tag--planned">planned</span> <span class="c-tree__desc">A themed contest for members' setups. Date and format to be decided.</span></span></li>
+        <li><span>shared dotfiles repo <span class="c-tag c-tag--planned">planned</span> <span class="c-tree__desc">One place where members share their configs.</span></span></li>
+        <li><span>setup gallery <span class="c-tag c-tag--planned">planned</span> <span class="c-tree__desc">Screenshots of members' setups.</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Join -->
+  <section class="c-section" id="join" aria-labelledby="join-title">
+    <div class="c-wrap">
+      <p class="c-prompt"><span class="c-prompt__path">~/unix_club</span><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">sudo usermod -aG unix-club $USER</span></p>
+      <h2 id="join-title">Join us</h2>
+      <p class="c-lede">No sudo needed. Joining is two steps, and every member is equal from day one.</p>
+      <div class="u-split u-mt">
+        <div>
+          <ol class="c-steps">
+            <li>
+              <div>
+                <h3>Say hi to one of us</h3>
+                <p>Find either contact person on campus or message them on Discord.</p>
+                <ul class="c-links u-mt-2">
+                  {{range .Contacts}}{{if .GitHub}}<li><a href="{{.GitHub}}"><span class="c-person"><span class="c-person__sign" aria-hidden="true">❯</span><strong>{{.Login}}</strong></span><small>GitHub <span aria-hidden="true">↗</span></small></a></li>
+                  {{else}}<li><span class="c-links__item"><span class="c-person"><span class="c-person__sign" aria-hidden="true">❯</span><strong>{{.Login}}</strong></span><small>contact person</small></span></li>
+                  {{end}}{{end}}
+                </ul>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Come to a meetup</h3>
+                <p>Meetups are monthly. Dates go out on Discord.</p>
+                {{with .Meetup}}<p class="c-meetup u-mt-2"><span class="c-meetup__label">next meetup</span><span><time datetime="{{.Attr}}">{{.Label}}</time>{{if .Text}} · {{.Text}}{{end}}</span></p>{{end}}
+              </div>
+            </li>
+          </ol>
+        </div>
+        <div>
+          <h3>Where we talk</h3>
+          <ul class="c-links">
+            <li><a href="https://discord.gg/7EAY2dJEwp"><span>Discord <small>chat, polls, showcases</small></span><small aria-hidden="true">↗</small></a></li>
+            <li><a href="https://42clubroom.ensui.dev/clubs/unix-club"><span>Virtual Clubroom <small>our club page</small></span><small aria-hidden="true">↗</small></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section class="c-section" id="projects" aria-labelledby="proj-title">
+    <div class="c-wrap">
+      <p class="c-prompt"><span class="c-prompt__path">~/unix_club</span><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">ls ~/projects</span></p>
+      <h2 id="proj-title">Projects</h2>
+      <div class="c-grid">
+        <article class="c-card">
+          <h3><a href="https://42clubroom.ensui.dev">Virtual Clubroom</a></h3>
+          <p>Where 42 Portugal's student clubs live: find a club, join in three clicks, and keep it going after its members graduate. Our club page lives there. We build it.</p>
+        </article>
+        <article class="c-card">
+          <h3>UC.OS</h3>
+          <p>An operating system we are writing from scratch in C. It runs in your browser: the kernel and every program are WebAssembly. The window manager, terminal, shell and tools are all ours, and it ships riced, with commented dotfiles to learn from.</p>
+          {{if .UCOSDemo}}<p class="c-card__link"><a href="{{.UCOSDemo}}">Try it live</a>{{with .UCOSRepo}} · <a href="{{.}}">Source code</a>{{end}}</p>
+          {{else if .UCOSRepo}}<p class="c-card__link"><a href="{{.UCOSRepo}}">Source code</a></p>{{end}}
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest posts -->
+  <section class="c-section" id="blog" aria-labelledby="blog-title">
+    <div class="c-wrap">
+      <p class="c-prompt"><span class="c-prompt__path">~/unix_club</span><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">ls -t ~/blog | head -3</span></p>
+      <h2 id="blog-title">Latest posts</h2>
+      {{if .Posts}}<ul class="c-posts">{{range .Posts}}
+        <li>
+          <div class="c-post-meta"><time datetime="{{iso .Date}}">{{date .Date}}</time><span>by {{.Author}}</span><span>{{.Minutes}} min read</span></div>
+          <h3><a href="/blog/{{.Slug}}/">{{.Title}}</a></h3>
+          <p>{{.Excerpt}}</p>
+          {{if .Tags}}<div class="c-tags">{{range .Tags}}<a class="c-tag" href="/blog/tags/{{.}}/">{{.}}</a>{{end}}</div>{{end}}
+        </li>{{end}}
+      </ul>{{else}}<p class="u-muted u-body-text">No posts yet. The first one is on its way.</p>{{end}}
+      <p class="u-mt"><a class="c-btn c-btn--ghost" href="/blog/">All posts</a></p>
+    </div>
+  </section>
+
+</main>
+
+{{template "footer" .}}

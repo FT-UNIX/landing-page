@@ -1,0 +1,19 @@
+{{template "ahead" .}}
+{{template "rail" .}}
+    <main id="main">
+    <header class="a-top"><a class="u-small" href="/admin/posts/{{.P.ID}}">← back to the post</a></header>
+    <div class="a-body">
+      <form class="c-dialog c-dialog--page" role="alertdialog" action="/admin/posts/{{.P.ID}}/discard" method="post" aria-labelledby="dlg-x" aria-describedby="dlg-xd">
+        {{template "csrf" .CSRF}}<input type="hidden" name="confirm" value="1">
+        <div class="c-dialog__body">
+          <h1 id="dlg-x" class="u-h-sm">Discard your changes?</h1>
+          <p id="dlg-xd">The edits to <strong>{{.P.Title}}</strong> that are not live yet will be dropped. The live version stays as it is. This cannot be undone.</p>
+        </div>
+        <div class="c-dialog__actions">
+          <a class="c-btn c-btn--ghost" href="/admin/posts/{{.P.ID}}">Cancel</a>
+          <button class="c-btn c-btn--danger" type="submit">Discard changes</button>
+        </div>
+      </form>
+    </div>
+    </main>
+{{template "aend" .}}
