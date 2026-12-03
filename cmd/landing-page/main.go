@@ -1,4 +1,4 @@
-// Command landing-page serves the UNIX Club website: the landing page, the blog with its
+// Command landing-page serves the FT_UNIX website: the landing page, the blog with its
 // feed, and the admin dashboard. Configuration comes from the environment (see README.md);
 // secrets come from files, never from flags or the repository.
 package main
@@ -105,7 +105,7 @@ func run(log *slog.Logger) error {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		cfg.OIDC, err = oidc.Discover(ctx, oidc.Config{
 			Issuer:       issuer,
-			ClientID:     env("UNIXCLUB_CLIENT_ID", "unix-club-website"),
+			ClientID:     env("UNIXCLUB_CLIENT_ID", "ft-unix-website"),
 			ClientSecret: strings.TrimSpace(string(secret)),
 			RedirectURL:  origin + "/auth/callback",
 			Scopes:       strings.Fields(env("UNIXCLUB_SCOPES", "clubs:roles")),

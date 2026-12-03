@@ -1,11 +1,11 @@
 {{define "meta"}}{{with .P}}<meta name="description" content="{{.Excerpt}}">
-<meta property="og:site_name" content="UNIX Club">
+<meta property="og:site_name" content="FT_UNIX">
 <meta property="og:title" content="{{.Title}}">
 <meta property="og:description" content="{{.Excerpt}}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{{blogAbs (printf "/%s/" .Slug)}}">
 {{if .CoverURL}}<meta property="og:image" content="{{$.Origin}}{{.CoverURL}}">
-{{if .CoverAlt}}<meta property="og:image:alt" content="{{.CoverAlt}}">{{end}}{{else}}<meta property="og:image" content="{{$.Origin}}/brand/assets/social/uc-og-1200x630.png">{{end}}
+{{if .CoverAlt}}<meta property="og:image:alt" content="{{.CoverAlt}}">{{end}}{{else}}<meta property="og:image" content="{{$.SiteOrigin}}/brand/assets/social/ft-unix-og-1200x630.png">{{end}}
 <meta property="article:published_time" content="{{iso .Date}}">
 <meta property="article:author" content="{{.Author}}">
 {{range .Tags}}<meta property="article:tag" content="{{.}}">

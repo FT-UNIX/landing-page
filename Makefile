@@ -39,7 +39,7 @@ release: brand
 image-context: release
 	mkdir -p bin/image/data bin/image/brand
 	cp bin/release/landing-page deploy/Dockerfile deploy/compose.yaml deploy/env.example bin/image/
-	cp -r brand/. bin/image/brand/
+	rsync -a --delete brand/ bin/image/brand/
 	touch bin/image/data/.keep
 
 # Build the container locally (to test it).

@@ -300,8 +300,8 @@ func (s *Server) feed(w http.ResponseWriter, r *http.Request) {
 	o := s.blogAbs("")
 	f := atomFeed{
 		Base:  o + "/",
-		Title: "UNIX Club blog",
-		Sub:   "A student club at 42 Lisboa for the UNIX philosophy, customization, and ricing.",
+		Title: "FT_UNIX blog",
+		Sub:   "FT_UNIX, the UNIX club at 42 Lisboa: the UNIX philosophy, customization, and ricing.",
 		ID:    o + "/",
 		Links: []atomLink{
 			{Rel: "self", Type: "application/atom+xml", Href: o + "/feed.xml"},

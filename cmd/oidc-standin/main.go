@@ -19,7 +19,7 @@ import (
 func main() {
 	listen := flag.String("listen", "127.0.0.1:8191", "loopback address to listen on")
 	redirect := flag.String("redirect", "http://127.0.0.1:8080/auth/callback", "the site's callback URL")
-	clientID := flag.String("client-id", "unix-club-website", "client id")
+	clientID := flag.String("client-id", "ft-unix-website", "client id")
 	secret := flag.String("secret", "local-test-secret", "client secret (a test value)")
 	login := flag.String("login", "testuser", "username of the test user")
 	club := flag.String("club", "unix-club", "club slug in the clubs claim")

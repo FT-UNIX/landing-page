@@ -1,6 +1,6 @@
-# UNIX Club website
+# FT_UNIX website
 
-The website of the UNIX Club, a student club at 42 Lisboa: the landing page, the blog with an
+The website of FT_UNIX, the UNIX club at 42 Lisboa: the landing page, the blog with an
 Atom feed, and an admin dashboard where the club's admins write and publish posts.
 
 One Go program renders every page on the server and keeps its data in SQLite. Readers get plain
@@ -53,7 +53,7 @@ Environment variables. Secrets come from files.
 | `UNIXCLUB_UCOS_DEMO` | (hidden) | UC.OS live demo link ("Try it live") |
 | `UNIXCLUB_CONTACT_GITHUB` | (no links) | contact persons' GitHub names: `rucosta=name,mju-ferr=name` |
 | `UNIXCLUB_ISSUER` | (off) | Virtual Clubroom's OpenID Connect issuer URL |
-| `UNIXCLUB_CLIENT_ID` | `unix-club-website` | this app's client id in the Clubroom |
+| `UNIXCLUB_CLIENT_ID` | `ft-unix-website` | this app's client id in the Clubroom |
 | `UNIXCLUB_SECRET_FILE` | | file holding the client secret |
 | `UNIXCLUB_SCOPES` | `clubs:roles` | extra scopes |
 | `UNIXCLUB_CLUBS_CLAIM` | `clubs` | ID token claim listing club memberships |
@@ -65,7 +65,7 @@ Environment variables. Secrets come from files.
 ## Sign-in
 
 Admins sign in with Virtual Clubroom (OpenID Connect, code flow with PKCE). The site stores no
-passwords. Someone is an admin when their UNIX Club membership in the Clubroom lists the
+passwords. Someone is an admin when their membership of the club (`unix-club` in the Clubroom) lists the
 `CONTENT_MODERATE` permission (`docs/DECISIONS.md` D-05). Roles are read at each sign-in;
 sessions last 12 hours.
 
@@ -123,5 +123,5 @@ brand files from its brand kit. `make sync` copies both in. Templates are in
 
 ## Licence
 
-Code: AGPL-3.0. Posts: CC BY-SA 4.0. The UNIX Club is a student club at 42 Lisboa, not an
-official 42 product.
+Code: AGPL-3.0. Posts: CC BY-SA 4.0. FT_UNIX is a student club at 42 Lisboa, not an official 42
+product.

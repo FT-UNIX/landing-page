@@ -3,7 +3,7 @@
       {{if .Login}}
       <p class="l-code">{{.Login}} is not in the sudoers file.</p>
       <h1>No admin access</h1>
-      <p>You are signed in as <strong>{{.Login}}</strong>, but your Clubroom account doesn't have content permissions in the UNIX Club. Ask <strong>mju-ferr</strong> or <strong>rucosta</strong> to give you a role with them.</p>
+      <p>You are signed in as <strong>{{.Login}}</strong>, but your Clubroom account doesn't have content permissions in FT_UNIX. Ask <strong>mju-ferr</strong> or <strong>rucosta</strong> to give you a role with them.</p>
       <div class="c-btns"><form action="/auth/logout" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="c-btn c-btn--ghost" type="submit">Sign out</button></form><a class="c-btn c-btn--quiet" href="/">Back to the site</a></div>
       {{else}}
       <h1>Not allowed</h1>

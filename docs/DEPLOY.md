@@ -59,6 +59,7 @@ hostnames, Add a public hostname:
 
 - Subdomain: empty. Domain: `ft-unix.club`. Service URL `http://landing-page:8080`.
 - A second one: subdomain `blog`, domain `ft-unix.club`, the same service URL.
+- A third one: subdomain `www`, the same service URL. The site redirects it to `https://ft-unix.club`.
 
 Then from anywhere: `curl -sI https://ft-unix.club/ https://blog.ft-unix.club/ | grep HTTP`.
 

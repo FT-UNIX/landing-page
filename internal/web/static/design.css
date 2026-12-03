@@ -1,5 +1,5 @@
 /*
- * UNIX Club website: component styles
+ * FT_UNIX website: component styles
  * Draft 1, 2026-12-02. Built on the brand tokens (brand.css v1.2.0).
  *
  * Load order on every page:
@@ -339,7 +339,7 @@ img, svg { max-width: 100%; height: auto; }
 .c-window__body { padding: calc(var(--s) * 3); }
 @media (max-width: 40rem) { .c-window__body { padding: calc(var(--s) * 2); } }
 
-/* Man-page header line: UNIX-CLUB(42)    title    UNIX-CLUB(42) */
+/* Man-page header line: FT_UNIX(7)    title    FT_UNIX(7) */
 .c-manhead {
   display: flex;
   justify-content: space-between;

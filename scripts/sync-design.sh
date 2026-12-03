@@ -7,5 +7,6 @@ BRAND=${BRAND_DIST:-../unix-club-brand/dist}
 cp "$UX/design.css" internal/web/static/design.css
 cp "$UX/prototype/assets/theme.js" internal/web/static/theme.js
 mkdir -p brand
-cp -R "$BRAND"/. brand/
+# An exact mirror: files the brand kit drops are dropped here too.
+rsync -a --delete "$BRAND"/ brand/
 echo "design and brand files copied"

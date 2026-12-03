@@ -6,8 +6,10 @@ package web
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/subtle"
 	"embed"
+	"encoding/hex"
 	"errors"
 	"html/template"
 	"io/fs"
@@ -15,8 +17,11 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"path"
+	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/FT-UNIX/landing-page/internal/oidc"
@@ -67,6 +72,7 @@ type Server struct {
 	signLimit *limiter
 	upLimit   *limiter
 	apiLimit  *limiter
+	versions  versions
 }
 
 // New builds the server.
@@ -123,6 +129,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Something went wrong on our side.", http.StatusInternalServerError)
 		}
 	}()
+	if s.isWWWHost(r) {
+		// www.<main address> is an alias: send it to the main address.
+		http.Redirect(w, r, s.cfg.Origin+r.URL.RequestURI(), http.StatusMovedPermanently)
+		return
+	}
 	if s.cfg.BlogOrigin != "" {
 		if s.isBlogHost(r) {
 			// The blog host serves the blog at its root; shared files keep their paths.
@@ -151,6 +162,11 @@ type blogHostKey struct{}
 
 // onBlogHost reports whether the request came in on the blog's own address.
 func onBlogHost(r *http.Request) bool { v, _ := r.Context().Value(blogHostKey{}).(bool); return v }
+
+func (s *Server) isWWWHost(r *http.Request) bool {
+	u, err := url.Parse(s.cfg.Origin)
+	return err == nil && u.Host != "" && strings.EqualFold(r.Host, "www."+u.Host)
+}
 
 func (s *Server) isBlogHost(r *http.Request) bool {
 	u, err := url.Parse(s.cfg.BlogOrigin)
@@ -206,6 +222,15 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /media/{name}", s.serveMedia)
 	m.Handle("GET /static/", s.staticHandler())
 	m.Handle("GET /brand/", s.brandHandler())
+	// Brand files renamed with the club (UNIX Club to FT_UNIX); old links keep working.
+	for from, to := range map[string]string{
+		"/brand/unixclub-brand-guidelines.pdf":      "/brand/ft-unix-brand-guidelines.pdf",
+		"/brand/unixclub-brand-guidelines-dark.pdf": "/brand/ft-unix-brand-guidelines-dark.pdf",
+		"/brand/unixclub-brand-assets.zip":          "/brand/ft-unix-brand-assets.zip",
+		"/brand/assets/social/uc-og-1200x630.png":   "/brand/assets/social/ft-unix-og-1200x630.png",
+	} {
+		m.HandleFunc("GET "+from, redirectTo(to))
+	}
 	m.HandleFunc("GET /favicon.ico", redirectTo("/brand/assets/favicon/favicon.ico"))
 	m.HandleFunc("GET /robots.txt", s.robots)
 	m.HandleFunc("/", s.notFound)
@@ -303,9 +328,64 @@ func (s *Server) staticHandler() http.Handler {
 			s.notFound(w, r)
 			return
 		}
-		w.Header().Set("Cache-Control", "public, max-age=3600")
+		name := strings.TrimPrefix(r.URL.Path, "/static/")
+		setAssetCache(w, r, s.versions.get(name, func() ([]byte, error) { return fs.ReadFile(sub, name) }))
 		fsrv.ServeHTTP(w, r)
 	})
+}
+
+// setAssetCache: a URL carrying the file's current content hash (?v=, from the static and
+// brandv template functions) never changes, so caches may keep it for a year. Anything else
+// gets a short life, so a new deploy shows up within minutes even behind a CDN.
+func setAssetCache(w http.ResponseWriter, r *http.Request, version string) {
+	if v := r.URL.Query().Get("v"); v != "" && v == version {
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	} else {
+		w.Header().Set("Cache-Control", "public, max-age=300")
+	}
+}
+
+// versions caches content hashes of static and brand files, keyed by name.
+type versions struct {
+	mu sync.Mutex
+	m  map[string]string
+}
+
+func (v *versions) get(key string, read func() ([]byte, error)) string {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if h, ok := v.m[key]; ok {
+		return h
+	}
+	b, err := read()
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(b)
+	h := hex.EncodeToString(sum[:5])
+	if v.m == nil {
+		v.m = map[string]string{}
+	}
+	v.m[key] = h
+	return h
+}
+
+// staticURL is a /static/ file's address with its content hash, for the templates.
+func (s *Server) staticURL(name string) string {
+	sub, _ := fs.Sub(files, "static")
+	h := s.versions.get(name, func() ([]byte, error) { return fs.ReadFile(sub, name) })
+	return "/static/" + name + "?v=" + h
+}
+
+// brandURL is a /brand/ file's address with its content hash, for the templates.
+func (s *Server) brandURL(name string) string {
+	h := s.versions.get("brand:"+name, func() ([]byte, error) {
+		return os.ReadFile(filepath.Join(s.cfg.BrandDir, filepath.FromSlash(name)))
+	})
+	if h == "" {
+		return "/brand/" + name
+	}
+	return "/brand/" + name + "?v=" + h
 }
 
 // brandHandler serves the brand files copied in at build time. Directory paths serve their
@@ -332,7 +412,10 @@ func (s *Server) brandHandler() http.Handler {
 			s.notFound(w, r)
 			return
 		}
-		w.Header().Set("Cache-Control", "public, max-age=3600")
+		name := strings.TrimPrefix(p, "/")
+		setAssetCache(w, r, s.versions.get("brand:"+name, func() ([]byte, error) {
+			return os.ReadFile(filepath.Join(s.cfg.BrandDir, filepath.FromSlash(name)))
+		}))
 		if strings.HasSuffix(p, ".html") {
 			// The brand pages use small data: images; scripts and styles stay as strict as the site's.
 			w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; "+
@@ -381,6 +464,7 @@ func (s *Server) loadTemplates() error {
 		}
 		t, err := template.New(name).Funcs(funcs).Funcs(template.FuncMap{
 			"blog": s.blogURL, "blogAbs": s.blogAbs, "home": s.homeURL,
+			"static": s.staticURL, "brandv": s.brandURL,
 		}).ParseFS(files, "templates/_*.html", p)
 		if err != nil {
 			return err
@@ -402,7 +486,13 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, code int, name s
 		data = map[string]any{}
 	}
 	data["Origin"] = s.cfg.Origin
+	data["SiteOrigin"] = s.cfg.Origin
 	data["Path"] = r.URL.Path
+	// The theme chosen on either address, from the shared uc-theme cookie (theme.js sets it), so
+	// the page is drawn in that theme from the start.
+	if c, err := r.Cookie("uc-theme"); err == nil && (c.Value == "dark" || c.Value == "light") {
+		data["Theme"] = c.Value
+	}
 	if onBlogHost(r) {
 		data["Origin"] = s.cfg.BlogOrigin
 		data["Path"] = strings.TrimPrefix(r.URL.Path, "/blog")

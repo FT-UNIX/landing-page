@@ -1,17 +1,17 @@
 {{define "ahead"}}<!doctype html>
-<html lang="en">
+<html lang="en"{{with .Theme}} data-theme="{{.}}"{{end}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{{if .Title}}{{.Title}} · {{end}}UNIX Club admin</title>
+<title>{{if .Title}}{{.Title}} · {{end}}FT_UNIX admin</title>
 <link rel="icon" href="/brand/assets/favicon/favicon.ico" sizes="48x48">
 <link rel="icon" href="/brand/assets/favicon/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/brand/tokens/fonts.css">
-<link rel="stylesheet" href="/brand/tokens/brand.css">
-<link rel="stylesheet" href="/static/design.css">
-<script src="/static/theme.js"></script>
-<script src="/static/admin.js" defer></script>
+<link rel="stylesheet" href="{{brandv "tokens/fonts.css"}}">
+<link rel="stylesheet" href="{{brandv "tokens/brand.css"}}">
+<link rel="stylesheet" href="{{static "design.css"}}">
+<script src="{{static "theme.js"}}"></script>
+<script src="{{static "admin.js"}}" defer></script>
 </head>
 <body>
 <a class="c-skip" href="#main">Skip to content</a>
@@ -19,7 +19,7 @@
 
 {{define "rail"}}<div class="a-shell">
   <aside class="a-rail">
-    <a class="c-brand" href="/admin/"><img src="/brand/assets/avatar/svg/uc-avatar-full-color.svg" alt="" width="28" height="28"><span>UNIX Club<small>admin</small></span></a>
+    <a class="c-brand" href="/admin/"><img src="/brand/assets/avatar/svg/ft-unix-avatar-full-color.svg" alt="" width="28" height="28"><span>FT_UNIX<small>admin</small></span></a>
     <nav aria-label="Admin">
     <ul class="a-nav">
       <li><a href="/admin/"{{if eq .Nav "posts"}} aria-current="page"{{end}}><span>posts</span><span class="a-nav__count">{{.Counts.All}}<span class="u-sr"> items</span></span></a></li>
@@ -49,17 +49,17 @@
 {{define "csrf"}}<input type="hidden" name="csrf" value="{{.}}">{{end}}
 
 {{define "boxhead"}}<!doctype html>
-<html lang="en">
+<html lang="en"{{with .Theme}} data-theme="{{.}}"{{end}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{{.Title}} · UNIX Club admin</title>
+<title>{{.Title}} · FT_UNIX admin</title>
 <link rel="icon" href="/brand/assets/favicon/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/brand/tokens/fonts.css">
-<link rel="stylesheet" href="/brand/tokens/brand.css">
-<link rel="stylesheet" href="/static/design.css">
-<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="{{brandv "tokens/fonts.css"}}">
+<link rel="stylesheet" href="{{brandv "tokens/brand.css"}}">
+<link rel="stylesheet" href="{{static "design.css"}}">
+<script src="{{static "theme.js"}}"></script>
 </head>
 <body>
 <a class="c-skip" href="#main">Skip to content</a>

@@ -64,10 +64,10 @@ func newEnv(t *testing.T) *env {
 	idpMux := http.NewServeMux()
 	idpTS := httptest.NewServer(idpMux)
 	t.Cleanup(idpTS.Close)
-	idp := standin.New(idpTS.URL, "unix-club-website", "test-secret", ts.URL+"/auth/callback", standin.User{})
+	idp := standin.New(idpTS.URL, "ft-unix-website", "test-secret", ts.URL+"/auth/callback", standin.User{})
 	idpMux.Handle("/", idp.Handler())
 
-	prov, err := oidc.Discover(context.Background(), oidc.Config{Issuer: idpTS.URL, ClientID: "unix-club-website",
+	prov, err := oidc.Discover(context.Background(), oidc.Config{Issuer: idpTS.URL, ClientID: "ft-unix-website",
 		ClientSecret: "test-secret", RedirectURL: ts.URL + "/auth/callback", Scopes: []string{"clubs:roles"}}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -429,7 +429,7 @@ func TestFeed(t *testing.T) {
 	if err := xml.Unmarshal([]byte(body), &f); err != nil {
 		t.Fatalf("feed is not valid XML: %v", err)
 	}
-	if f.Title != "UNIX Club blog" || len(f.Entries) != 1 {
+	if f.Title != "FT_UNIX blog" || len(f.Entries) != 1 {
 		t.Fatalf("feed: %+v", f)
 	}
 	en := f.Entries[0]
@@ -663,12 +663,69 @@ func TestBlogHost(t *testing.T) {
 			t.Errorf("main %s: %d %s, want 301 %s", path, r.StatusCode, r.Header.Get("Location"), want)
 		}
 	}
+	// www.<main address> redirects to the main address, path and query kept.
+	if r, _ := get("www."+main, "/blog/?x=1"); r.StatusCode != 301 || r.Header.Get("Location") != e.srv.cfg.Origin+"/blog/?x=1" {
+		t.Errorf("www: %d %s", r.StatusCode, r.Header.Get("Location"))
+	}
+	// Brand links point to the one brand home on the main address; styles stay same-address.
+	if _, body := get(blog, "/"); !strings.Contains(body, `href="`+e.srv.cfg.Origin+`/brand/"`) || !strings.Contains(body, `href="/brand/tokens/brand.css"`) {
+		t.Error("blog footer brand links not absolute, or styles not same-address")
+	}
+	// The shared theme cookie sets the theme on the server.
+	req, _ := http.NewRequest("GET", e.site.URL+"/", nil)
+	req.Host = blog
+	req.AddCookie(&http.Cookie{Name: "uc-theme", Value: "light"})
+	if r, err := http.DefaultTransport.RoundTrip(req); err != nil {
+		t.Fatal(err)
+	} else {
+		b, _ := io.ReadAll(r.Body)
+		r.Body.Close()
+		if !strings.Contains(string(b), `<html lang="en" data-theme="light">`) {
+			t.Error("theme cookie not applied")
+		}
+	}
 	// The landing page links to the blog address; the dashboard stays on the main address.
 	if _, body := get(main, "/"); !strings.Contains(body, `href="https://blog.example.test/"`) {
 		t.Error("landing page blog tab not on the blog address")
 	}
 	if r, _ := adm.get("/admin/posts/" + id); r.StatusCode != 200 {
 		t.Errorf("dashboard: %d", r.StatusCode)
+	}
+}
+
+func TestAssetVersions(t *testing.T) {
+	e := newEnv(t)
+	b := e.browser()
+	_, page := b.get("/")
+	m := regexp.MustCompile(`src="(/static/theme\.js\?v=[0-9a-f]{10})"`).FindStringSubmatch(page)
+	if m == nil {
+		t.Fatal("theme.js is not referenced with a content hash")
+	}
+	if r, _ := b.get(m[1]); r.StatusCode != 200 || r.Header.Get("Cache-Control") != "public, max-age=31536000, immutable" {
+		t.Errorf("versioned asset: %d %q", r.StatusCode, r.Header.Get("Cache-Control"))
+	}
+	for _, u := range []string{"/static/theme.js", "/static/theme.js?v=0000000000"} {
+		if r, _ := b.get(u); r.StatusCode != 200 || r.Header.Get("Cache-Control") != "public, max-age=300" {
+			t.Errorf("%s: %d %q, want a short cache", u, r.StatusCode, r.Header.Get("Cache-Control"))
+		}
+	}
+}
+
+func TestRenamedBrandFiles(t *testing.T) {
+	e := newEnv(t)
+	if r, _ := e.browser().get("/brand/unixclub-brand-guidelines.pdf"); r.StatusCode != 301 || r.Header.Get("Location") != "/brand/ft-unix-brand-guidelines.pdf" {
+		t.Errorf("old PDF: %d %s", r.StatusCode, r.Header.Get("Location"))
+	}
+	_, page := e.browser().get("/")
+	for _, want := range []string{"<title>FT_UNIX</title>", `alt="FT_UNIX"`, "FT_UNIX(7)", "man ft_unix", "~/ft_unix", "/brand/ft-unix-brand-guidelines.pdf"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("landing page lacks %q", want)
+		}
+	}
+	for _, old := range []string{"UNIX Club", "unix_club", "UNIX-CLUB", "uc-lockup", "uc-avatar", "unixclub-brand"} {
+		if strings.Contains(page, old) {
+			t.Errorf("landing page still has %q", old)
+		}
 	}
 }
 
