@@ -69,7 +69,7 @@ passwords. Someone is an admin when their UNIX Club membership in the Clubroom l
 sessions last 12 hours.
 
 To set it up, a club owner registers the site in Virtual Clubroom under Settings › Your apps, as
-a confidential app with the redirect URI `https://ft-unix.club/auth/callback`, then puts the
+a confidential app at `https://clubroom.ft-unix.club` with the redirect URI `https://ft-unix.club/auth/callback`, then puts the
 client secret in a file on the server. The site asks for the scope `clubs:roles`. Someone
 who unticks it on the Clubroom's consent page signs in without admin access.
 
@@ -97,19 +97,9 @@ curl -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 
 ## Deploy
 
-Not deployed yet; nothing goes public without the owner's go. The plan (`docs/DECISIONS.md`
-D-07): the binary and a data folder on the server that runs Virtual Clubroom, behind
-Cloudflare Tunnel at `ft-unix.club`.
-
-1. `make build` on a machine with Go, copy `bin/landing-page` and `brand/` to the server.
-2. Create a data folder owned by a dedicated user, readable by nobody else.
-3. Run it with a process manager (for example a systemd unit) with `UNIXCLUB_ORIGIN`,
-   `UNIXCLUB_DATA`, `UNIXCLUB_ISSUER`, `UNIXCLUB_SECRET_FILE`,
-   `UNIXCLUB_CLIENT_IP_HEADER=CF-Connecting-IP`,
-   `UNIXCLUB_UCOS_REPO=https://github.com/FT-UNIX/ucdotos` and
-   `UNIXCLUB_CONTACT_GITHUB=rucosta=RuiSlayer,mju-ferr=ensui-dev`, listening on loopback.
-4. Point the tunnel at the loopback address.
-5. Back up `site.db` (with `sqlite3 site.db ".backup backup.db"`) and `media/`.
+A container next to Virtual Clubroom, published by its Cloudflare Tunnel at `ft-unix.club`.
+Steps, updates and backups: [docs/DEPLOY.md](docs/DEPLOY.md). `make image-context` prepares the
+folder the server builds from; `make image` builds the container locally to try it.
 
 ## Updating the design or brand files
 

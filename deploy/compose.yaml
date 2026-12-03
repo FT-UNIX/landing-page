@@ -1,0 +1,25 @@
+# The website, joined to the network the Clubroom's Cloudflare Tunnel connector is on.
+# No published ports: only the tunnel reaches it, at http://landing-page:8080.
+services:
+  landing-page:
+    image: landing-page:latest
+    container_name: landing-page
+    restart: unless-stopped
+    env_file: env
+    volumes:
+      - data:/data
+      # - ./client.secret:/run/secrets/client.secret:ro   # once sign-in is turned on
+    networks: [tunnel]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+
+volumes:
+  data:
+
+networks:
+  tunnel:
+    external: true
+    name: vclubroom-demo_default   # the network the cloudflared container is on: check with `docker network ls`

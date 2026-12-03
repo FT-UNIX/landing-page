@@ -2,7 +2,7 @@
 BRAND_DIST ?= ../unix-club-brand/dist
 UX_SPEC    ?= ../unix-club-ux/spec
 
-.PHONY: build brand test sync dev clean
+.PHONY: build brand test sync dev clean release image-context image
 
 build: brand
 	go build -o bin/landing-page ./cmd/landing-page
@@ -29,3 +29,19 @@ dev: build
 
 clean:
 	rm -f bin/landing-page bin/oidc-standin bin/dev-secret.txt
+
+# A fully static Linux binary for the server (docs/DEPLOY.md): no Go or C library needed there.
+release: brand
+	CGO_ENABLED=1 go build -trimpath -tags 'netgo osusergo sqlite_omit_load_extension' \
+		-ldflags '-s -w -extldflags "-static"' -o bin/release/landing-page ./cmd/landing-page
+
+# The folder the server builds the container from: program, brand files, Dockerfile, compose file.
+image-context: release
+	mkdir -p bin/image/data bin/image/brand
+	cp bin/release/landing-page deploy/Dockerfile deploy/compose.yaml deploy/env.example bin/image/
+	cp -r brand/. bin/image/brand/
+	touch bin/image/data/.keep
+
+# Build the container locally (to test it).
+image: image-context
+	docker build -t landing-page:latest bin/image
