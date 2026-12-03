@@ -39,7 +39,7 @@ func mustZone(name string) *time.Location {
 
 // Config is everything the server needs.
 type Config struct {
-	Origin          string // public URL without a trailing slash, e.g. https://unix.ensui.dev
+	Origin          string // public URL without a trailing slash, e.g. https://ft-unix.club
 	Store           *store.Store
 	MediaDir        string            // where uploads live, outside the code
 	BrandDir        string            // the brand files, served at /brand/

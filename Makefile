@@ -23,7 +23,9 @@ dev: build
 	./bin/oidc-standin -listen 127.0.0.1:8191 -redirect http://127.0.0.1:8080/auth/callback \
 		-login mju-ferr -permissions CONTENT_MODERATE & \
 	sleep 1; UNIXCLUB_LISTEN=127.0.0.1:8080 UNIXCLUB_ORIGIN=http://127.0.0.1:8080 UNIXCLUB_INSECURE_COOKIES=1 \
-		UNIXCLUB_ISSUER=http://127.0.0.1:8191 UNIXCLUB_SECRET_FILE=bin/dev-secret.txt ./bin/landing-page
+		UNIXCLUB_ISSUER=http://127.0.0.1:8191 UNIXCLUB_SECRET_FILE=bin/dev-secret.txt \
+		UNIXCLUB_UCOS_REPO=https://github.com/FT-UNIX/ucdotos \
+		UNIXCLUB_CONTACT_GITHUB=rucosta=RuiSlayer,mju-ferr=ensui-dev ./bin/landing-page
 
 clean:
 	rm -f bin/landing-page bin/oidc-standin bin/dev-secret.txt

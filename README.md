@@ -45,7 +45,7 @@ Environment variables. Secrets come from files.
 | Variable | Default | What |
 |---|---|---|
 | `UNIXCLUB_LISTEN` | `127.0.0.1:8080` | address to listen on |
-| `UNIXCLUB_ORIGIN` | `http://` + listen | public URL, e.g. `https://unix.ensui.dev` |
+| `UNIXCLUB_ORIGIN` | `http://` + listen | public URL, e.g. `https://ft-unix.club` |
 | `UNIXCLUB_DATA` | `data` | folder for `site.db` and `media/` (outside the code) |
 | `UNIXCLUB_BRAND_DIR` | `brand` | the brand files, served at `/brand/` |
 | `UNIXCLUB_UCOS_REPO` | (hidden) | UC.OS source code link on the landing page |
@@ -69,7 +69,7 @@ passwords. Someone is an admin when their UNIX Club membership in the Clubroom l
 sessions last 12 hours.
 
 To set it up, a club owner registers the site in Virtual Clubroom under Settings › Your apps, as
-a confidential app with the redirect URI `https://unix.ensui.dev/auth/callback`, then puts the
+a confidential app with the redirect URI `https://ft-unix.club/auth/callback`, then puts the
 client secret in a file on the server. The site asks for the scope `clubs:roles`. Someone
 who unticks it on the Clubroom's consent page signs in without admin access.
 
@@ -84,7 +84,7 @@ admin for 30 days.
 ```sh
 curl -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"title":"Meetup recap","summary":"What we did.","body":"Markdown here","tags":["meetup"]}' \
-  https://unix.ensui.dev/api/v1/drafts
+  https://ft-unix.club/api/v1/drafts
 ```
 
 | Endpoint | What |
@@ -99,13 +99,15 @@ curl -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 
 Not deployed yet; nothing goes public without the owner's go. The plan (`docs/DECISIONS.md`
 D-07): the binary and a data folder on the server that runs Virtual Clubroom, behind
-Cloudflare Tunnel at `unix.ensui.dev`.
+Cloudflare Tunnel at `ft-unix.club`.
 
 1. `make build` on a machine with Go, copy `bin/landing-page` and `brand/` to the server.
 2. Create a data folder owned by a dedicated user, readable by nobody else.
 3. Run it with a process manager (for example a systemd unit) with `UNIXCLUB_ORIGIN`,
-   `UNIXCLUB_DATA`, `UNIXCLUB_ISSUER`, `UNIXCLUB_SECRET_FILE` and
-   `UNIXCLUB_CLIENT_IP_HEADER=CF-Connecting-IP`, listening on loopback.
+   `UNIXCLUB_DATA`, `UNIXCLUB_ISSUER`, `UNIXCLUB_SECRET_FILE`,
+   `UNIXCLUB_CLIENT_IP_HEADER=CF-Connecting-IP`,
+   `UNIXCLUB_UCOS_REPO=https://github.com/FT-UNIX/ucdotos` and
+   `UNIXCLUB_CONTACT_GITHUB=rucosta=RuiSlayer,mju-ferr=ensui-dev`, listening on loopback.
 4. Point the tunnel at the loopback address.
 5. Back up `site.db` (with `sqlite3 site.db ".backup backup.db"`) and `media/`.
 
