@@ -91,7 +91,7 @@ func (s *Server) addNotice(r *http.Request, data map[string]any) {
 			n = &Notice{Label: "Publishing at " + p.PublishAt.In(Lisbon).Format("15:04:05"), Text: p.Title,
 				UndoURL: fmt.Sprintf("/admin/posts/%d/unpublish", id), UndoText: "Undo"}
 		} else if p.Status(now) == "published" {
-			n = &Notice{Label: "Published.", Text: p.Title, ViewURL: "/blog/" + p.Slug + "/"}
+			n = &Notice{Label: "Published.", Text: p.Title, ViewURL: s.blogURL("/" + p.Slug + "/")}
 		}
 	case "scheduled":
 		if p.PublishAt != nil {
@@ -108,7 +108,7 @@ func (s *Server) addNotice(r *http.Request, data map[string]any) {
 	case "saved":
 		n = &Notice{Label: "Saved.", Text: p.Title}
 	case "updated":
-		n = &Notice{Label: "Updated.", Text: "Your changes are live.", ViewURL: "/blog/" + p.Slug + "/"}
+		n = &Notice{Label: "Updated.", Text: "Your changes are live.", ViewURL: s.blogURL("/" + p.Slug + "/")}
 	case "discarded":
 		n = &Notice{Label: "Changes discarded.", Text: "The editor shows the live version again."}
 	case "restored":

@@ -46,6 +46,7 @@ Environment variables. Secrets come from files.
 |---|---|---|
 | `UNIXCLUB_LISTEN` | `127.0.0.1:8080` | address to listen on |
 | `UNIXCLUB_ORIGIN` | `http://` + listen | public URL, e.g. `https://ft-unix.club` |
+| `UNIXCLUB_BLOG_ORIGIN` | (off) | the blog's own address, e.g. `https://blog.ft-unix.club`; `/blog/` links on the main address redirect there |
 | `UNIXCLUB_DATA` | `data` | folder for `site.db` and `media/` (outside the code) |
 | `UNIXCLUB_BRAND_DIR` | `brand` | the brand files, served at `/brand/` |
 | `UNIXCLUB_UCOS_REPO` | (hidden) | UC.OS source code link on the landing page |

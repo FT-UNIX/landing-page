@@ -7,7 +7,7 @@
       <p class="c-prompt"><span class="c-prompt__path">~/unix_club</span><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">{{if .Tag}}grep -l {{.Tag}} ~/blog/*{{else}}ls -lt ~/blog{{end}}</span></p>
       <div class="c-pagehead__row">
         <h1 class="u-m0">Blog</h1>
-        <a href="/blog/feed.xml">Atom feed</a>
+        <a href="{{blog "/feed.xml"}}">Atom feed</a>
       </div>
     </div>
   </section>
@@ -15,11 +15,11 @@
     <div class="c-wrap">
       {{if .Tags}}<nav class="c-filter" aria-label="Filter by tag">
         <span class="c-filter__label">tags:</span>
-        <a class="c-tag" href="/blog/"{{if not .Tag}} aria-current="page"{{end}}>all</a>
+        <a class="c-tag" href="{{blog "/"}}"{{if not .Tag}} aria-current="page"{{end}}>all</a>
         {{- $cur := .Tag}}{{range .Tags}}
-        <a class="c-tag" href="/blog/tags/{{.}}/"{{if eq . $cur}} aria-current="page"{{end}}>{{.}}</a>{{end}}
+        <a class="c-tag" href="{{blog (printf "/tags/%s/" .)}}"{{if eq . $cur}} aria-current="page"{{end}}>{{.}}</a>{{end}}
       </nav>{{end}}
-      {{if .Tag}}<p class="c-active-filter" role="status"><span>{{.Total}} post{{if ne .Total 1}}s{{end}} tagged <strong>{{.Tag}}</strong></span><a href="/blog/">Show all posts</a></p>{{end}}
+      {{if .Tag}}<p class="c-active-filter" role="status"><span>{{.Total}} post{{if ne .Total 1}}s{{end}} tagged <strong>{{.Tag}}</strong></span><a href="{{blog "/"}}">Show all posts</a></p>{{end}}
       {{if .Posts}}
       <ul class="c-posts">
         {{range .Posts}}{{template "postitem" .}}{{end}}
@@ -35,14 +35,14 @@
       <div class="c-empty">
         <p class="c-empty__cmd">grep: no posts tagged {{.Tag}}</p>
         <h2 class="u-h-sm">No posts tagged <code>{{.Tag}}</code></h2>
-        <a class="c-btn c-btn--ghost" href="/blog/">All posts</a>
+        <a class="c-btn c-btn--ghost" href="{{blog "/"}}">All posts</a>
       </div>
       {{else}}
       <div class="c-empty">
         <p class="c-empty__cmd">ls: ~/blog is empty</p>
         <h2 class="u-h-sm">No posts yet</h2>
         <p class="u-muted u-body-text">The first one is on its way. Meanwhile, come say hi.</p>
-        <a class="c-btn c-btn--ghost" href="/#join">How to join</a>
+        <a class="c-btn c-btn--ghost" href="{{home "/#join"}}">How to join</a>
       </div>
       {{end}}
     </div>

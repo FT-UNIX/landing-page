@@ -600,6 +600,78 @@ func TestLandingLinks(t *testing.T) {
 	}
 }
 
+func TestBlogHost(t *testing.T) {
+	e := newEnv(t)
+	adm := e.admin()
+	resp, _ := adm.post("/admin/posts", url.Values{"title": {"Hello blog"}, "body": {"Text"}, "tags": {"meetup"}})
+	id := idRE.FindStringSubmatch(resp.Header.Get("Location"))[1]
+	adm.post("/admin/posts/"+id+"/publish", nil)
+	e.clock.add(11 * time.Second)
+	e.srv.cfg.BlogOrigin = "https://blog.example.test"
+
+	get := func(host, path string) (*http.Response, string) {
+		req, _ := http.NewRequest("GET", e.site.URL+path, nil)
+		req.Host = host
+		r, err := http.DefaultTransport.RoundTrip(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer r.Body.Close()
+		b, _ := io.ReadAll(r.Body)
+		return r, string(b)
+	}
+	main := strings.TrimPrefix(e.site.URL, "http://")
+	blog := "blog.example.test"
+
+	// The blog host serves the blog at its root.
+	for path, want := range map[string]string{"/": "Hello blog", "/hello-blog/": "Hello blog", "/tags/meetup/": "Hello blog", "/feed.xml": "<feed"} {
+		if r, body := get(blog, path); r.StatusCode != 200 || !strings.Contains(body, want) {
+			t.Errorf("blog host %s: %d", path, r.StatusCode)
+		}
+	}
+	// Links on the blog host: posts on the blog address, home on the main address.
+	_, body := get(blog, "/")
+	for _, want := range []string{`href="https://blog.example.test/hello-blog/"`, `href="https://blog.example.test/tags/meetup/"`,
+		`href="` + e.srv.cfg.Origin + `/#join"`, `href="https://blog.example.test/feed.xml"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("blog page lacks %s", want)
+		}
+	}
+	_, body = get(blog, "/hello-blog/")
+	if !strings.Contains(body, `<link rel="canonical" href="https://blog.example.test/hello-blog/">`) {
+		t.Error("canonical link not on the blog address")
+	}
+	// Shared files keep their paths; dashboard and landing page are not on the blog host.
+	if r, _ := get(blog, "/static/design.css"); r.StatusCode != 200 {
+		t.Errorf("static on blog host: %d", r.StatusCode)
+	}
+	for _, path := range []string{"/admin/", "/admin/login", "/auth/login", "/api/v1/drafts"} {
+		if r, _ := get(blog, path); r.StatusCode != 404 && r.StatusCode != 301 {
+			t.Errorf("blog host %s: %d, want not served", path, r.StatusCode)
+		} else if r.StatusCode == 301 && !strings.HasPrefix(r.Header.Get("Location"), "/") {
+			t.Errorf("blog host %s redirects off-site: %s", path, r.Header.Get("Location"))
+		}
+	}
+	if r, _ := get(blog, "/hello-blog"); r.StatusCode != 301 || r.Header.Get("Location") != "/hello-blog/" {
+		t.Errorf("slash redirect on blog host: %d %s", r.StatusCode, r.Header.Get("Location"))
+	}
+	// Old links on the main address redirect.
+	for path, want := range map[string]string{"/blog": "https://blog.example.test/", "/blog/": "https://blog.example.test/",
+		"/blog/hello-blog/": "https://blog.example.test/hello-blog/", "/blog/feed.xml": "https://blog.example.test/feed.xml",
+		"/blog/page/2/?x=1": "https://blog.example.test/page/2/?x=1"} {
+		if r, _ := get(main, path); r.StatusCode != 301 || r.Header.Get("Location") != want {
+			t.Errorf("main %s: %d %s, want 301 %s", path, r.StatusCode, r.Header.Get("Location"), want)
+		}
+	}
+	// The landing page links to the blog address; the dashboard stays on the main address.
+	if _, body := get(main, "/"); !strings.Contains(body, `href="https://blog.example.test/"`) {
+		t.Error("landing page blog tab not on the blog address")
+	}
+	if r, _ := adm.get("/admin/posts/" + id); r.StatusCode != 200 {
+		t.Errorf("dashboard: %d", r.StatusCode)
+	}
+}
+
 func TestSecurityHeaders(t *testing.T) {
 	e := newEnv(t)
 	u := e.browser()

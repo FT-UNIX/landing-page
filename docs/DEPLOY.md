@@ -2,7 +2,8 @@
 
 The site runs as a container on the server that runs Virtual Clubroom, in the same Docker
 network as the Clubroom's Cloudflare Tunnel connector (`cloudflared`). It publishes no ports:
-the tunnel reaches it at `http://landing-page:8080` and serves it as `https://ft-unix.club`.
+the tunnel reaches it at `http://landing-page:8080` and serves it as `https://ft-unix.club`,
+with the blog at `https://blog.ft-unix.club` (`/blog/` links on the main address redirect there).
 
 The image is small: one static program and the brand files on a distroless base (about 40 MB,
 no shell). It uses about 10 MB of memory at rest and is capped at 128 MB.
@@ -56,10 +57,10 @@ docker run --rm --network vclubroom-demo_default curlimages/curl -sI http://land
 In the Cloudflare dashboard: Zero Trust, Networks, Tunnels, the server's tunnel, Public
 hostnames, Add a public hostname:
 
-- Subdomain: empty. Domain: `ft-unix.club`.
-- Service: `HTTP`, URL `landing-page:8080`.
+- Subdomain: empty. Domain: `ft-unix.club`. Service URL `http://landing-page:8080`.
+- A second one: subdomain `blog`, domain `ft-unix.club`, the same service URL.
 
-Then from anywhere: `curl -sI https://ft-unix.club/ | head -1`.
+Then from anywhere: `curl -sI https://ft-unix.club/ https://blog.ft-unix.club/ | grep HTTP`.
 
 ## 4. Turn on admin sign-in (after Virtual Clubroom releases sign-in for apps)
 

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"html/template"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -156,9 +157,9 @@ func (s *Server) blogList(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	base := "/blog/"
+	base := s.blogURL("/")
 	if tag != "" {
-		base = "/blog/tags/" + tag + "/"
+		base = s.blogURL("/tags/" + url.PathEscape(tag) + "/")
 	}
 	pageURL := func(i int) string {
 		if i == 1 {
@@ -191,7 +192,7 @@ func (s *Server) post(w http.ResponseWriter, r *http.Request) {
 	p, to, err := s.st.PublicBySlug(r.Context(), slug)
 	if errors.Is(err, store.ErrNotFound) {
 		if to != "" {
-			http.Redirect(w, r, "/blog/"+to+"/", http.StatusMovedPermanently)
+			http.Redirect(w, r, s.blogURL("/"+to+"/"), http.StatusMovedPermanently)
 			return
 		}
 		s.notFound(w, r)
@@ -296,15 +297,15 @@ func (s *Server) feed(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	o := s.cfg.Origin
+	o := s.blogAbs("")
 	f := atomFeed{
 		Base:  o + "/",
 		Title: "UNIX Club blog",
 		Sub:   "A student club at 42 Lisboa for the UNIX philosophy, customization, and ricing.",
-		ID:    o + "/blog/",
+		ID:    o + "/",
 		Links: []atomLink{
-			{Rel: "self", Type: "application/atom+xml", Href: o + "/blog/feed.xml"},
-			{Rel: "alternate", Type: "text/html", Href: o + "/blog/"},
+			{Rel: "self", Type: "application/atom+xml", Href: o + "/feed.xml"},
+			{Rel: "alternate", Type: "text/html", Href: o + "/"},
 		},
 		Icon:    o + "/brand/assets/favicon/favicon.svg",
 		Rights:  "Posts CC BY-SA 4.0",
@@ -313,7 +314,7 @@ func (s *Server) feed(w http.ResponseWriter, r *http.Request) {
 	var newest time.Time
 	for _, p := range ps {
 		it := s.item(r, p)
-		url := o + "/blog/" + p.Slug + "/"
+		url := o + "/" + p.Slug + "/"
 		e := atomEntry{
 			Title: p.Title, ID: url, Link: atomLink{Rel: "alternate", Type: "text/html", Href: url},
 			Published: it.Date.UTC().Format(time.RFC3339), Updated: maxTime(it.Date, p.UpdatedAt).UTC().Format(time.RFC3339),

@@ -3,14 +3,14 @@
 <meta property="og:title" content="{{.Title}}">
 <meta property="og:description" content="{{.Excerpt}}">
 <meta property="og:type" content="article">
-<meta property="og:url" content="{{$.Origin}}/blog/{{.Slug}}/">
+<meta property="og:url" content="{{blogAbs (printf "/%s/" .Slug)}}">
 {{if .CoverURL}}<meta property="og:image" content="{{$.Origin}}{{.CoverURL}}">
 {{if .CoverAlt}}<meta property="og:image:alt" content="{{.CoverAlt}}">{{end}}{{else}}<meta property="og:image" content="{{$.Origin}}/brand/assets/social/uc-og-1200x630.png">{{end}}
 <meta property="article:published_time" content="{{iso .Date}}">
 <meta property="article:author" content="{{.Author}}">
 {{range .Tags}}<meta property="article:tag" content="{{.}}">
 {{end}}<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="{{$.Origin}}/blog/{{.Slug}}/">{{end}}{{if .Preview}}
+<link rel="canonical" href="{{blogAbs (printf "/%s/" .Slug)}}">{{end}}{{if .Preview}}
 <meta name="robots" content="noindex">{{end}}{{end}}
 {{template "head" .}}
 {{if .Preview}}<div class="c-previewbar" role="region" aria-label="Preview"><strong>Preview. Not published.</strong><span>This is how the post will look on the blog.</span><a href="{{.EditURL}}">Back to editing</a></div>{{end}}
@@ -20,12 +20,12 @@
   {{with .P}}<article class="c-article">
     <div class="c-wrap">
       <header class="c-article__head">
-        <a class="c-back" href="/blog/">← all posts</a>
+        <a class="c-back" href="{{blog "/"}}">← all posts</a>
         <p class="c-prompt"><span class="c-prompt__path">~/blog</span><span class="c-prompt__sign" aria-hidden="true">❯</span><span class="c-prompt__cmd">cat {{.Slug}}.md</span></p>
         <h1>{{.Title}}</h1>
         {{if .Summary}}<p class="c-article__lede">{{.Summary}}</p>{{end}}
         <div class="c-post-meta"><span>by {{.Author}}</span><time datetime="{{iso .Date}}">{{date .Date}}</time><span>{{.Minutes}} min read</span></div>
-        {{if .Tags}}<div class="c-tags">{{range .Tags}}<a class="c-tag" href="/blog/tags/{{.}}/">{{.}}</a>{{end}}</div>{{end}}
+        {{if .Tags}}<div class="c-tags">{{range .Tags}}<a class="c-tag" href="{{blog (printf "/tags/%s/" .)}}">{{.}}</a>{{end}}</div>{{end}}
       </header>
       {{if .CoverURL}}<figure><img src="{{.CoverURL}}" alt="{{.CoverAlt}}"></figure>{{end}}
 
@@ -34,10 +34,10 @@
       </div>
 
       <footer class="c-article__foot">
-        {{if .Tags}}<div class="c-tags"><span class="u-muted u-small">tags:</span>{{range .Tags}}<a class="c-tag" href="/blog/tags/{{.}}/">{{.}}</a>{{end}}</div>{{end}}
+        {{if .Tags}}<div class="c-tags"><span class="u-muted u-small">tags:</span>{{range .Tags}}<a class="c-tag" href="{{blog (printf "/tags/%s/" .)}}">{{.}}</a>{{end}}</div>{{end}}
         {{if or $.Older $.Newer}}<nav class="c-prevnext" aria-label="More posts">
-          {{with $.Older}}<a class="c-prevnext__prev" href="/blog/{{.Slug}}/"><small>← older</small>{{.Title}}</a>{{end}}
-          {{with $.Newer}}<a class="c-prevnext__next" href="/blog/{{.Slug}}/"><small>newer →</small>{{.Title}}</a>{{end}}
+          {{with $.Older}}<a class="c-prevnext__prev" href="{{blog (printf "/%s/" .Slug)}}"><small>← older</small>{{.Title}}</a>{{end}}
+          {{with $.Newer}}<a class="c-prevnext__next" href="{{blog (printf "/%s/" .Slug)}}"><small>newer →</small>{{.Title}}</a>{{end}}
         </nav>{{end}}
       </footer>
     </div>

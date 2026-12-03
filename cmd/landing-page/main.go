@@ -60,6 +60,7 @@ func run(log *slog.Logger) error {
 		Store:           st,
 		MediaDir:        filepath.Join(data, "media"),
 		BrandDir:        env("UNIXCLUB_BRAND_DIR", "brand"),
+		BlogOrigin:      os.Getenv("UNIXCLUB_BLOG_ORIGIN"),
 		UCOSRepo:        os.Getenv("UNIXCLUB_UCOS_REPO"),
 		UCOSDemo:        os.Getenv("UNIXCLUB_UCOS_DEMO"),
 		ClubSlug:        env("UNIXCLUB_CLUB_SLUG", "unix-club"),
@@ -73,6 +74,11 @@ func run(log *slog.Logger) error {
 		return errors.New("UNIXCLUB_ORIGIN is not https: set UNIXCLUB_INSECURE_COOKIES=1 for local http")
 	}
 
+	if b := cfg.BlogOrigin; b != "" {
+		if p, err := url.Parse(b); err != nil || p.Host == "" || p.Path != "" && p.Path != "/" || (p.Scheme != "https" && !cfg.InsecureCookies) {
+			return fmt.Errorf("UNIXCLUB_BLOG_ORIGIN must be an https URL with no path, e.g. https://blog.ft-unix.club")
+		}
+	}
 	for name, u := range map[string]string{"UNIXCLUB_UCOS_REPO": cfg.UCOSRepo, "UNIXCLUB_UCOS_DEMO": cfg.UCOSDemo} {
 		if p, err := url.Parse(u); u != "" && (err != nil || p.Scheme != "https" || p.Host == "") {
 			return fmt.Errorf("%s must be an https URL", name)

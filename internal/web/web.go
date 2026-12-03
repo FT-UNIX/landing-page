@@ -40,6 +40,7 @@ func mustZone(name string) *time.Location {
 // Config is everything the server needs.
 type Config struct {
 	Origin          string // public URL without a trailing slash, e.g. https://ft-unix.club
+	BlogOrigin      string // the blog's own address, e.g. https://blog.ft-unix.club; empty: the blog is at Origin/blog/
 	Store           *store.Store
 	MediaDir        string            // where uploads live, outside the code
 	BrandDir        string            // the brand files, served at /brand/
@@ -89,6 +90,7 @@ func New(cfg Config) (*Server, error) {
 		cfg.Log = slog.Default()
 	}
 	cfg.Origin = strings.TrimRight(cfg.Origin, "/")
+	cfg.BlogOrigin = strings.TrimRight(cfg.BlogOrigin, "/")
 	s := &Server{cfg: cfg, st: cfg.Store, mux: http.NewServeMux(),
 		signLimit: newLimiter(10, time.Minute),
 		upLimit:   newLimiter(30, 10*time.Minute),
@@ -121,7 +123,72 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Something went wrong on our side.", http.StatusInternalServerError)
 		}
 	}()
+	if s.cfg.BlogOrigin != "" {
+		if s.isBlogHost(r) {
+			// The blog host serves the blog at its root; shared files keep their paths.
+			if !sharedPath(r.URL.Path) {
+				r = r.Clone(context.WithValue(r.Context(), blogHostKey{}, true))
+				r.URL.Path = "/blog" + r.URL.Path
+				r.URL.RawPath = ""
+			}
+		} else if r.URL.Path == "/blog" || strings.HasPrefix(r.URL.Path, "/blog/") {
+			// Old blog links on the main address move to the blog's own address.
+			to := s.blogURL(strings.TrimPrefix(r.URL.Path, "/blog"))
+			if strings.HasSuffix(to, s.cfg.BlogOrigin) {
+				to += "/"
+			}
+			if r.URL.RawQuery != "" {
+				to += "?" + r.URL.RawQuery
+			}
+			http.Redirect(w, r, to, http.StatusMovedPermanently)
+			return
+		}
+	}
 	s.mux.ServeHTTP(w, r)
+}
+
+type blogHostKey struct{}
+
+// onBlogHost reports whether the request came in on the blog's own address.
+func onBlogHost(r *http.Request) bool { v, _ := r.Context().Value(blogHostKey{}).(bool); return v }
+
+func (s *Server) isBlogHost(r *http.Request) bool {
+	u, err := url.Parse(s.cfg.BlogOrigin)
+	return err == nil && strings.EqualFold(r.Host, u.Host)
+}
+
+// sharedPath: files served the same on both addresses.
+func sharedPath(p string) bool {
+	for _, pre := range []string{"/static/", "/media/", "/brand/"} {
+		if strings.HasPrefix(p, pre) {
+			return true
+		}
+	}
+	return p == "/favicon.ico" || p == "/robots.txt"
+}
+
+// blogURL is the link to a blog page; p is relative to the blog's root ("/", "/slug/", "/feed.xml").
+func (s *Server) blogURL(p string) string {
+	if s.cfg.BlogOrigin != "" {
+		return s.cfg.BlogOrigin + p
+	}
+	return "/blog" + p
+}
+
+// blogAbs is blogURL as a full URL, for feeds, canonical links and link previews.
+func (s *Server) blogAbs(p string) string {
+	if s.cfg.BlogOrigin != "" {
+		return s.cfg.BlogOrigin + p
+	}
+	return s.cfg.Origin + "/blog" + p
+}
+
+// homeURL is the link to a page on the main address (the landing page and its sections).
+func (s *Server) homeURL(p string) string {
+	if s.cfg.BlogOrigin != "" {
+		return s.cfg.Origin + p
+	}
+	return p
 }
 
 func (s *Server) routes() {
@@ -216,7 +283,11 @@ func redirectTo(to string) http.HandlerFunc {
 }
 
 func (s *Server) slashRedirect(w http.ResponseWriter, r *http.Request) {
-	http.Redirect(w, r, r.URL.Path+"/", http.StatusMovedPermanently)
+	p := r.URL.Path
+	if onBlogHost(r) {
+		p = strings.TrimPrefix(p, "/blog")
+	}
+	http.Redirect(w, r, p+"/", http.StatusMovedPermanently)
 }
 
 func (s *Server) robots(w http.ResponseWriter, r *http.Request) {
@@ -308,7 +379,9 @@ func (s *Server) loadTemplates() error {
 		if strings.HasPrefix(name, "_") {
 			continue
 		}
-		t, err := template.New(name).Funcs(funcs).ParseFS(files, "templates/_*.html", p)
+		t, err := template.New(name).Funcs(funcs).Funcs(template.FuncMap{
+			"blog": s.blogURL, "blogAbs": s.blogAbs, "home": s.homeURL,
+		}).ParseFS(files, "templates/_*.html", p)
 		if err != nil {
 			return err
 		}
@@ -330,6 +403,10 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, code int, name s
 	}
 	data["Origin"] = s.cfg.Origin
 	data["Path"] = r.URL.Path
+	if onBlogHost(r) {
+		data["Origin"] = s.cfg.BlogOrigin
+		data["Path"] = strings.TrimPrefix(r.URL.Path, "/blog")
+	}
 	if sess := sessionFrom(r.Context()); sess != nil {
 		data["Session"] = sess
 	}

@@ -15,7 +15,7 @@
 <link rel="icon" href="/brand/assets/favicon/favicon.ico" sizes="48x48">
 <link rel="icon" href="/brand/assets/favicon/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/brand/assets/favicon/apple-touch-icon.png">
-<link rel="alternate" type="application/atom+xml" title="UNIX Club blog" href="/blog/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="UNIX Club blog" href="{{blog "/feed.xml"}}">
 <link rel="stylesheet" href="/brand/tokens/fonts.css">
 <link rel="stylesheet" href="/brand/tokens/brand.css">
 <link rel="stylesheet" href="/static/design.css">
@@ -26,12 +26,12 @@
 {{end}}
 
 {{define "tabs"}}<ul class="c-tabs">
-  <li><a href="/"{{if eq .Nav "home"}} aria-current="page"{{end}}><span class="c-tabs__n" aria-hidden="true">0:</span>home</a></li>
-  <li><a href="/#about"><span class="c-tabs__n" aria-hidden="true">1:</span>about</a></li>
-  <li><a href="/#activities"><span class="c-tabs__n" aria-hidden="true">2:</span>activities</a></li>
-  <li><a href="/#join"><span class="c-tabs__n" aria-hidden="true">3:</span>join</a></li>
-  <li><a href="/#projects"><span class="c-tabs__n" aria-hidden="true">4:</span>projects</a></li>
-  <li><a href="/blog/"{{if eq .Nav "blog"}} aria-current="page"{{end}}><span class="c-tabs__n" aria-hidden="true">5:</span>blog</a></li>
+  <li><a href="{{home "/"}}"{{if eq .Nav "home"}} aria-current="page"{{end}}><span class="c-tabs__n" aria-hidden="true">0:</span>home</a></li>
+  <li><a href="{{home "/#about"}}"><span class="c-tabs__n" aria-hidden="true">1:</span>about</a></li>
+  <li><a href="{{home "/#activities"}}"><span class="c-tabs__n" aria-hidden="true">2:</span>activities</a></li>
+  <li><a href="{{home "/#join"}}"><span class="c-tabs__n" aria-hidden="true">3:</span>join</a></li>
+  <li><a href="{{home "/#projects"}}"><span class="c-tabs__n" aria-hidden="true">4:</span>projects</a></li>
+  <li><a href="{{blog "/"}}"{{if eq .Nav "blog"}} aria-current="page"{{end}}><span class="c-tabs__n" aria-hidden="true">5:</span>blog</a></li>
 </ul>{{end}}
 
 {{define "theme"}}<fieldset class="c-theme">
@@ -45,7 +45,7 @@
 
 {{define "header"}}<header class="c-header">
   <div class="c-wrap c-header__inner">
-    <a class="c-brand" href="/">
+    <a class="c-brand" href="{{home "/"}}">
       <span class="c-brand__lockup"><img class="u-on-dark" src="/brand/assets/lockup/svg/uc-lockup-full-color-on-dark.svg" alt="UNIX Club" width="143" height="24"><img class="u-on-light" src="/brand/assets/lockup/svg/uc-lockup-full-color-on-light.svg" alt="UNIX Club" width="143" height="24"></span>
     </a>
     <div class="c-header__nav">
@@ -82,7 +82,7 @@
         <li><a href="https://discord.gg/7EAY2dJEwp">Discord</a></li>
         <li><a href="https://clubroom.ft-unix.club/clubs/unix-club">Virtual Clubroom</a></li>
         <li><a href="https://github.com/FT-UNIX">GitHub</a></li>
-        <li><a href="/blog/feed.xml">Atom feed</a></li>
+        <li><a href="{{blog "/feed.xml"}}">Atom feed</a></li>
       </ul>
     </nav>
   </div>
@@ -97,9 +97,9 @@
 
 {{define "postitem"}}<li>
   <div class="c-post-meta"><time datetime="{{iso .Date}}">{{date .Date}}</time><span>by {{.Author}}</span><span>{{.Minutes}} min read</span></div>
-  <h2><a href="/blog/{{.Slug}}/">{{.Title}}</a></h2>
+  <h2><a href="{{blog (printf "/%s/" .Slug)}}">{{.Title}}</a></h2>
   <p>{{.Excerpt}}</p>
-  {{if .Tags}}<div class="c-tags">{{range .Tags}}<a class="c-tag" href="/blog/tags/{{.}}/">{{.}}</a>{{end}}</div>{{end}}
+  {{if .Tags}}<div class="c-tags">{{range .Tags}}<a class="c-tag" href="{{blog (printf "/tags/%s/" .)}}">{{.}}</a>{{end}}</div>{{end}}
 </li>{{end}}
 
 {{define "meetup"}}{{if .}}<p class="c-meetup"><span class="c-meetup__label">next meetup</span><span><time datetime="{{.Attr}}">{{.Label}}</time>{{if .Text}} · {{.Text}}{{end}}</span></p>{{end}}{{end}}

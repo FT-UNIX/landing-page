@@ -177,12 +177,12 @@
       {{if .Posts}}<ul class="c-posts">{{range .Posts}}
         <li>
           <div class="c-post-meta"><time datetime="{{iso .Date}}">{{date .Date}}</time><span>by {{.Author}}</span><span>{{.Minutes}} min read</span></div>
-          <h3><a href="/blog/{{.Slug}}/">{{.Title}}</a></h3>
+          <h3><a href="{{blog (printf "/%s/" .Slug)}}">{{.Title}}</a></h3>
           <p>{{.Excerpt}}</p>
-          {{if .Tags}}<div class="c-tags">{{range .Tags}}<a class="c-tag" href="/blog/tags/{{.}}/">{{.}}</a>{{end}}</div>{{end}}
+          {{if .Tags}}<div class="c-tags">{{range .Tags}}<a class="c-tag" href="{{blog (printf "/tags/%s/" .)}}">{{.}}</a>{{end}}</div>{{end}}
         </li>{{end}}
       </ul>{{else}}<p class="u-muted u-body-text">No posts yet. The first one is on its way.</p>{{end}}
-      <p class="u-mt"><a class="c-btn c-btn--ghost" href="/blog/">All posts</a></p>
+      <p class="u-mt"><a class="c-btn c-btn--ghost" href="{{blog "/"}}">All posts</a></p>
     </div>
   </section>
 
