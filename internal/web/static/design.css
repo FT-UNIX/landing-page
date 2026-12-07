@@ -995,3 +995,5 @@ textarea.e-title { resize: none; field-sizing: content; min-height: 1lh; overflo
 .m-item__actions .c-btn--danger { margin-left: auto; }
 /* Upload box: label, field and hint line up as one centred block. */
 .m-drop .a-form { max-width: 32rem; margin-inline: auto; text-align: left; }
+/* Phones: on a short page (api tokens) the extra height went to the top bar too. Give it all to the content. */
+@media (max-width: 52rem) { .a-shell { grid-template-rows: auto 1fr; } }
