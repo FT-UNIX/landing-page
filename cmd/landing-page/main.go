@@ -63,7 +63,7 @@ func run(log *slog.Logger) error {
 		BlogOrigin:      os.Getenv("UNIXCLUB_BLOG_ORIGIN"),
 		UCOSRepo:        os.Getenv("UNIXCLUB_UCOS_REPO"),
 		UCOSDemo:        os.Getenv("UNIXCLUB_UCOS_DEMO"),
-		ClubSlug:        env("UNIXCLUB_CLUB_SLUG", "unix-club"),
+		ClubSlug:        env("UNIXCLUB_CLUB_SLUG", "ft-unix"),
 		AdminPermission: env("UNIXCLUB_ADMIN_PERMISSION", "CONTENT_MODERATE"),
 		ClubsClaim:      env("UNIXCLUB_CLUBS_CLAIM", "clubs"),
 		InsecureCookies: os.Getenv("UNIXCLUB_INSECURE_COOKIES") == "1",

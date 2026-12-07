@@ -99,7 +99,7 @@ func member(login string, owner bool, perms ...string) standin.User {
 	}
 	return standin.User{Subject: "sub-" + login, Claims: map[string]any{
 		"preferred_username": login, "name": login,
-		"clubs": []any{map[string]any{"slug": "unix-club", "owner": owner, "permissions": p, "roles": []any{"Member"}}},
+		"clubs": []any{map[string]any{"slug": "ft-unix", "owner": owner, "permissions": p, "roles": []any{"Member"}}},
 	}}
 }
 

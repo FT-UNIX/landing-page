@@ -22,7 +22,7 @@ func main() {
 	clientID := flag.String("client-id", "ft-unix-website", "client id")
 	secret := flag.String("secret", "local-test-secret", "client secret (a test value)")
 	login := flag.String("login", "testuser", "username of the test user")
-	club := flag.String("club", "unix-club", "club slug in the clubs claim")
+	club := flag.String("club", "ft-unix", "club slug in the clubs claim")
 	owner := flag.Bool("owner", false, "the test user owns the club")
 	perms := flag.String("permissions", "CONTENT_MODERATE", "comma-separated club permissions (empty: a plain member)")
 	flag.Parse()

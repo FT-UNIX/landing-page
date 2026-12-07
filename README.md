@@ -57,7 +57,7 @@ Environment variables. Secrets come from files.
 | `UNIXCLUB_SECRET_FILE` | | file holding the client secret |
 | `UNIXCLUB_SCOPES` | `clubs:roles` | extra scopes |
 | `UNIXCLUB_CLUBS_CLAIM` | `clubs` | ID token claim listing club memberships |
-| `UNIXCLUB_CLUB_SLUG` | `unix-club` | the club whose roles count |
+| `UNIXCLUB_CLUB_SLUG` | `ft-unix` | the club whose roles count |
 | `UNIXCLUB_ADMIN_PERMISSION` | `CONTENT_MODERATE` | the permission that makes someone an admin |
 | `UNIXCLUB_CLIENT_IP_HEADER` | (TCP peer) | e.g. `CF-Connecting-IP` behind Cloudflare Tunnel, for rate limits |
 | `UNIXCLUB_INSECURE_COOKIES` | | `1` for local http only |
@@ -65,7 +65,7 @@ Environment variables. Secrets come from files.
 ## Sign-in
 
 Admins sign in with Virtual Clubroom (OpenID Connect, code flow with PKCE). The site stores no
-passwords. Someone is an admin when their membership of the club (`unix-club` in the Clubroom) lists the
+passwords. Someone is an admin when their membership of the club (`ft-unix` in the Clubroom) lists the
 `CONTENT_MODERATE` permission (`docs/DECISIONS.md` D-05). Roles are read at each sign-in;
 sessions last 12 hours.
 

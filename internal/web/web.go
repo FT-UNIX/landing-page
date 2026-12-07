@@ -53,7 +53,7 @@ type Config struct {
 	UCOSDemo        string            // UC.OS live demo URL; empty hides the link
 	ContactGitHub   map[string]string // intra login to GitHub username; a missing entry shows no link
 	OIDC            *oidc.Provider
-	ClubSlug        string // the club whose roles count, "unix-club"
+	ClubSlug        string // the club whose roles count, "ft-unix" (its slug in Virtual Clubroom)
 	AdminPermission string // the permission that makes someone an admin, "CONTENT_MODERATE"
 	ClubsClaim      string // the ID token claim with club memberships, "clubs"
 	InsecureCookies bool   // local http only
@@ -84,7 +84,7 @@ func New(cfg Config) (*Server, error) {
 		cfg.SessionTTL = 12 * time.Hour
 	}
 	if cfg.ClubSlug == "" {
-		cfg.ClubSlug = "unix-club"
+		cfg.ClubSlug = "ft-unix"
 	}
 	if cfg.AdminPermission == "" {
 		cfg.AdminPermission = "CONTENT_MODERATE"
