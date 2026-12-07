@@ -29,6 +29,8 @@ type Item struct {
 	Excerpt  string
 	CoverURL string
 	CoverAlt string
+	CoverW   int
+	CoverH   int
 }
 
 var renderCache sync.Map // "id:updated" -> markdown.Result
@@ -39,7 +41,7 @@ func (s *Server) item(r *http.Request, p *store.Post) Item {
 	if v, ok := renderCache.Load(key); ok {
 		res = v.(markdown.Result)
 	} else {
-		res = markdown.Render(p.Body)
+		res = markdown.RenderWith(p.Body, s.mediaSize(r))
 		renderCache.Store(key, res)
 	}
 	it := Item{Post: p, HTML: template.HTML(res.HTML), Minutes: res.ReadingMinutes(), Date: p.CreatedAt, Excerpt: p.Summary}
@@ -51,10 +53,21 @@ func (s *Server) item(r *http.Request, p *store.Post) Item {
 	}
 	if p.CoverID != 0 {
 		if m, err := s.st.GetMedia(r.Context(), p.CoverID); err == nil {
-			it.CoverURL, it.CoverAlt = "/media/"+m.Name, m.Alt
+			it.CoverURL, it.CoverAlt, it.CoverW, it.CoverH = "/media/"+m.Name, m.Alt, m.Width, m.Height
 		}
 	}
 	return it
+}
+
+// mediaSize looks up an uploaded image's size for the Markdown renderer.
+func (s *Server) mediaSize(r *http.Request) markdown.SizeFunc {
+	return func(name string) (int, int, bool) {
+		m, err := s.st.MediaByName(r.Context(), name)
+		if err != nil {
+			return 0, 0, false
+		}
+		return m.Width, m.Height, true
+	}
 }
 
 func (s *Server) items(r *http.Request, ps []*store.Post) []Item {

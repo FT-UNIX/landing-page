@@ -464,7 +464,8 @@ func (s *Server) loadTemplates() error {
 		}
 		t, err := template.New(name).Funcs(funcs).Funcs(template.FuncMap{
 			"blog": s.blogURL, "blogAbs": s.blogAbs, "home": s.homeURL,
-			"static": s.staticURL, "brandv": s.brandURL,
+			"trimScheme": func(u string) string { return strings.TrimPrefix(strings.TrimPrefix(u, "https://"), "http://") },
+			"static":     s.staticURL, "brandv": s.brandURL,
 		}).ParseFS(files, "templates/_*.html", p)
 		if err != nil {
 			return err

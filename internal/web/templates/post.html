@@ -27,7 +27,7 @@
         <div class="c-post-meta"><span>by {{.Author}}</span><time datetime="{{iso .Date}}">{{date .Date}}</time><span>{{.Minutes}} min read</span></div>
         {{if .Tags}}<div class="c-tags">{{range .Tags}}<a class="c-tag" href="{{blog (printf "/tags/%s/" .)}}">{{.}}</a>{{end}}</div>{{end}}
       </header>
-      {{if .CoverURL}}<figure><img src="{{.CoverURL}}" alt="{{.CoverAlt}}"></figure>{{end}}
+      {{if .CoverURL}}<figure class="c-article__cover"><img src="{{.CoverURL}}" alt="{{.CoverAlt}}"{{if .CoverW}} width="{{.CoverW}}" height="{{.CoverH}}"{{end}}></figure>{{end}}
 
       <div class="c-prose">
         {{.HTML}}

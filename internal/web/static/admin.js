@@ -99,7 +99,8 @@
         if (!navigator.clipboard) return;
         var b = document.createElement("button");
         b.type = "button";
-        b.className = "c-btn c-btn--sm";
+        // One primary button per page: the new token's. In the media grid every card has one.
+        b.className = input.closest(".m-item") ? "c-btn c-btn--sm c-btn--ghost" : "c-btn c-btn--sm";
         var label = document.createElement("span");
         var sr = document.createElement("span");
         sr.className = "u-sr";
@@ -159,7 +160,17 @@
     show(0);
   }
 
+  // The title is a textarea so long titles wrap; it stays one line.
+  function oneLineTitle(f) {
+    var t = f.elements.title;
+    if (!t || t.tagName !== "TEXTAREA") return;
+    t.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
+    t.addEventListener("input", function () {
+      if (/[\r\n]/.test(t.value)) t.value = t.value.replace(/[\r\n]+/g, " ");
+    });
+  }
+
   var f = document.getElementById("editor");
-  if (f) { editor(f); tabs(f); }
+  if (f) { editor(f); tabs(f); oneLineTitle(f); }
   copyButtons();
 })();

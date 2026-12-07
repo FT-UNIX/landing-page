@@ -64,3 +64,35 @@ func TestExcerpt(t *testing.T) {
 		t.Errorf("Excerpt = %q", got)
 	}
 }
+
+func TestImageSizes(t *testing.T) {
+	size := func(name string) (int, int, bool) {
+		if name == "a.png" {
+			return 1600, 900, true
+		}
+		return 0, 0, false
+	}
+	got := RenderWith("![a cat](/media/a.png)\n\n[![b](/media/b.png)](https://example.org/)\n", size).HTML
+	for _, want := range []string{
+		`<a href="/media/a.png"><img src="/media/a.png" alt="a cat" width="1600" height="900" loading="lazy"></a>`,
+		`<img src="/media/b.png" alt="b" loading="lazy">`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %s in %s", want, got)
+		}
+	}
+	if strings.Count(got, "<a ") != 2 {
+		t.Errorf("an image inside a link got a second link: %s", got)
+	}
+	if strings.Contains(Render("![a](/media/a.png)").HTML, "width=") {
+		t.Error("Render without sizes added a width")
+	}
+}
+
+func TestAltKept(t *testing.T) {
+	alt := `Clubroom on a phone; the greeting "hi", 12-day streak? 50% done + more`
+	got := Render("![" + alt + "](/media/a.png)").HTML
+	if !strings.Contains(got, `alt="Clubroom on a phone; the greeting &#34;hi&#34;, 12-day streak? 50% done + more"`) {
+		t.Errorf("alt text dropped or changed: %s", got)
+	}
+}

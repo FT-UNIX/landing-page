@@ -55,6 +55,10 @@ var policy = func() *bluemonday.Policy {
 	p.AllowElements("button", "i", "figure", "figcaption")
 	p.AllowAttrs("id").Matching(regexp.MustCompile(`^[a-z0-9-]{1,80}$`)).OnElements("h2", "h3", "h4", "h5", "h6")
 	p.AllowAttrs("loading").Matching(regexp.MustCompile(`^lazy$`)).OnElements("img")
+	// UGCPolicy only keeps alt text made of letters and a few punctuation marks, and drops the
+	// rest silently (a ";" or "?" was enough). Values are escaped on output, so any text is safe.
+	p.AllowAttrs("alt").Matching(regexp.MustCompile(`(?s)^.{0,1000}$`)).OnElements("img")
+	p.AllowAttrs("width", "height").Matching(regexp.MustCompile(`^[1-9][0-9]{0,4}$`)).OnElements("img")
 	p.AllowAttrs("src").Matching(regexp.MustCompile(`^/media/[A-Za-z0-9._-]+$`)).OnElements("img")
 	p.AllowAttrs("checked", "disabled").OnElements("input")
 	p.AllowAttrs("type").Matching(regexp.MustCompile(`^checkbox$`)).OnElements("input")
@@ -64,8 +68,15 @@ var policy = func() *bluemonday.Policy {
 	return p
 }()
 
+// SizeFunc gives an uploaded image's width and height from its file name in /media/.
+type SizeFunc func(name string) (w, h int, ok bool)
+
 // Render converts Markdown to sanitised HTML.
-func Render(src string) Result {
+func Render(src string) Result { return RenderWith(src, nil) }
+
+// RenderWith is Render, and gives each uploaded image its width and height (so the page does
+// not shift while lazy images load) and a link to the full-size file.
+func RenderWith(src string, size SizeFunc) Result {
 	var buf bytes.Buffer
 	ctx := parser.NewContext(parser.WithIDs(&ids{seen: map[string]int{}}))
 	doc := md.Parser().Parse(text.NewReader([]byte(src)), parser.WithContext(ctx))
@@ -79,6 +90,15 @@ func Render(src string) Result {
 			res.Words += len(strings.Fields(string(n.Segment.Value([]byte(src)))))
 		case *ast.Image:
 			res.Images = append(res.Images, Image{Src: string(n.Destination), Alt: plainText(n, []byte(src))})
+			if dest := string(n.Destination); size != nil && LocalImage(dest) {
+				if w, h, ok := size(strings.TrimPrefix(dest, "/media/")); ok && w > 0 && h > 0 {
+					n.SetAttributeString("width", w)
+					n.SetAttributeString("height", h)
+				}
+				if !inLink(n) {
+					n.SetAttributeString("wrap", true)
+				}
+			}
 		}
 		return ast.WalkContinue, nil
 	})
@@ -171,8 +191,30 @@ func (r *nodes) image(w util.BufWriter, src []byte, n ast.Node, entering bool) (
 		fmt.Fprintf(w, `<a href="%s">%s</a>`, html.EscapeString(dest), html.EscapeString("image: "+label))
 		return ast.WalkSkipChildren, nil
 	}
-	fmt.Fprintf(w, `<img src="%s" alt="%s" loading="lazy">`, html.EscapeString(dest), html.EscapeString(alt))
+	dims := ""
+	if wd, ok := img.AttributeString("width"); ok {
+		ht, _ := img.AttributeString("height")
+		dims = fmt.Sprintf(` width="%d" height="%d"`, wd.(int), ht.(int))
+	}
+	_, wrap := img.AttributeString("wrap")
+	if wrap {
+		fmt.Fprintf(w, `<a href="%s">`, html.EscapeString(dest))
+	}
+	fmt.Fprintf(w, `<img src="%s" alt="%s"%s loading="lazy">`, html.EscapeString(dest), html.EscapeString(alt), dims)
+	if wrap {
+		w.WriteString("</a>")
+	}
 	return ast.WalkSkipChildren, nil
+}
+
+// inLink reports whether n sits inside a link, which must not get a second link around it.
+func inLink(n ast.Node) bool {
+	for p := n.Parent(); p != nil; p = p.Parent() {
+		if _, ok := p.(*ast.Link); ok {
+			return true
+		}
+	}
+	return false
 }
 
 func plainText(n ast.Node, src []byte) string {

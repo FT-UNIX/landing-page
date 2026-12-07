@@ -160,3 +160,20 @@ func TestTokens(t *testing.T) {
 		t.Fatal("revoked token works")
 	}
 }
+
+func TestTitleIsOneLine(t *testing.T) {
+	s, _ := open(t)
+	ctx := context.Background()
+	u, _ := s.UpsertUser(ctx, "1", "mju-ferr", true)
+	id, err := s.CreatePost(ctx, u.ID, Content{Title: "  Virtual Clubroom 1.3:\r\na new look\n"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := s.GetPost(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Title != "Virtual Clubroom 1.3: a new look" {
+		t.Errorf("title %q", p.Title)
+	}
+}

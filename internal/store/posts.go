@@ -130,7 +130,7 @@ func CleanTags(in []string) []string {
 func ParseTags(s string) []string { return CleanTags(strings.Split(s, ",")) }
 
 func (c *Content) clean() error {
-	c.Title = strings.TrimSpace(c.Title)
+	c.Title = strings.TrimSpace(strings.Join(strings.Fields(c.Title), " ")) // one line, even from a textarea
 	c.Summary = strings.TrimSpace(c.Summary)
 	c.Slug = strings.TrimSpace(c.Slug)
 	if c.Title == "" {

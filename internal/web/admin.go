@@ -193,7 +193,7 @@ func (s *Server) editor(w http.ResponseWriter, r *http.Request, code int, p *sto
 	data := s.adminData(r, "posts", title)
 	data["C"] = c
 	data["TagText"] = strings.Join(c.Tags, ", ")
-	res := markdown.Render(c.Body)
+	res := markdown.RenderWith(c.Body, s.mediaSize(r))
 	data["PreviewHTML"] = template.HTML(res.HTML)
 	data["Words"] = res.Words
 	data["Checks"] = s.checks(r, c)
@@ -558,7 +558,7 @@ func (s *Server) adminRender(w http.ResponseWriter, r *http.Request) {
 		apiError(w, http.StatusBadRequest, "bad request")
 		return
 	}
-	res := markdown.Render(in.Body)
+	res := markdown.RenderWith(in.Body, s.mediaSize(r))
 	writeJSON(w, http.StatusOK, map[string]any{"html": res.HTML, "words": res.Words})
 }
 
@@ -789,7 +789,7 @@ func (s *Server) tokensPage(w http.ResponseWriter, r *http.Request, code int, ms
 }
 
 func (s *Server) adminTokenCreate(w http.ResponseWriter, r *http.Request) {
-	secret := "uc_drafts_" + oidc.Random(32)
+	secret := "ft_unix_drafts_" + oidc.Random(32) // tokens made before the rename start uc_drafts_ and still work
 	name := r.FormValue("name")
 	id, err := s.st.AddToken(r.Context(), actor(r).UserID, name, secret)
 	if err != nil {

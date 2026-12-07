@@ -25,7 +25,7 @@
     <div class="e-layout">
       <div class="e-main">
         <label class="u-sr" for="title">Title</label>
-        <input class="e-title" id="title" name="title" value="{{.C.Title}}" placeholder="Title" required maxlength="200">
+        <textarea class="e-title" id="title" name="title" rows="1" placeholder="Title" required maxlength="200">{{.C.Title}}</textarea>
         <div class="e-panes">
           <div class="e-pane">
             <label class="u-sr" for="body">Post body, Markdown</label>
@@ -49,7 +49,7 @@
         <div class="c-field">
           <label for="slug">slug</label>
           <input class="c-input" id="slug" name="slug" value="{{.C.Slug}}" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" aria-describedby="slug-hint">
-          <span class="c-field__hint" id="slug-hint">{{if .C.Slug}}/blog/{{.C.Slug}}/{{else}}Made from the title if left empty.{{end}}</span>
+          <span class="c-field__hint" id="slug-hint">{{if .C.Slug}}{{trimScheme (blog (printf "/%s/" .C.Slug))}}{{else}}Made from the title if left empty.{{end}}</span>
         </div>
         <div class="c-field">
           <label for="tags">tags</label>
