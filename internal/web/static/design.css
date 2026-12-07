@@ -52,7 +52,12 @@
   /* Layout */
   --s: var(--uc-space, 0.5rem);
   --wrap: 72rem;
-  --measure: 42rem;  /* about 70 characters of Inter at 18px. rem, not ch: ch differs between mono and Inter */
+  /* Reading width. Grows with the screen: about 46rem on laptops, up to 60rem on wide screens, where the
+     text also gets slightly larger, so lines stay around 80 to 90 characters. rem, not ch: ch differs between
+     mono and Inter. */
+  --measure: clamp(42rem, 16rem + 38vw, 60rem);
+  /* Width of a cover and of images that break out of the text column. */
+  --bleed-max: clamp(64rem, 40rem + 30vw, 69rem);  /* 69rem: the header's content width (72rem wrap minus padding) */
   --radius: 10px;
   --radius-sm: 4px;
 }
@@ -620,14 +625,14 @@ a.c-tag:hover { border-color: var(--t-fg); }
 /* Post page */
 .c-article { padding-block: calc(var(--s) * 6) calc(var(--s) * 4); }
 .c-article__head { max-width: var(--measure); margin-inline: auto; margin-bottom: calc(var(--s) * 4); }
-.c-article__head h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); }
+.c-article__head h1 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
 .c-article__lede { font-family: var(--uc-font-body); font-size: 1.2rem; color: var(--t-muted); }
 .c-back { display: inline-block; font-size: 0.85rem; margin-bottom: calc(var(--s) * 3); }
 
 /* Long text: Inter, comfortable measure. Headings and code stay mono. */
 .c-prose {
   font-family: var(--uc-font-body);
-  font-size: 1.125rem;
+  font-size: clamp(1.125rem, 0.85rem + 0.5vw, 1.3125rem);
   line-height: 1.7;
   max-width: var(--measure);
   margin-inline: auto;
@@ -938,7 +943,7 @@ a.c-tag:hover { border-color: var(--t-fg); }
    stay readable. Tall images are still capped by height and stay centred. */
 .c-article .c-prose > p:has(> img:only-child),
 .c-article .c-prose > p:has(> a:only-child > img:only-child) {
-  --bleed: min(64rem, 100vw - calc(var(--s) * 6));
+  --bleed: min(var(--bleed-max), 100vw - calc(var(--s) * 6));
   width: var(--bleed); max-width: none;
   margin-inline: calc((100% - var(--bleed)) / 2);
 }
@@ -950,7 +955,7 @@ a.c-tag:hover { border-color: var(--t-fg); }
 
 /* Cover image: as wide as the wide images, no browser figure margins. Class from the template; the sibling
    selector covers the markup until it has the class. */
-.c-article__cover, .c-article__head + figure { margin: 0 auto calc(var(--s) * 5); max-width: 64rem; }
+.c-article__cover, .c-article__head + figure { margin: 0 auto calc(var(--s) * 5); max-width: var(--bleed-max); }
 .c-article__cover img, .c-article__head + figure img {
   display: block; width: 100%; height: auto;
   border: 1px solid var(--t-line); border-radius: var(--radius-sm);
