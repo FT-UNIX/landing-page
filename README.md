@@ -7,8 +7,8 @@ One Go program renders every page on the server and keeps its data in SQLite. Re
 HTML and CSS; JavaScript is optional (theme switch, copy buttons, editor autosave). No trackers,
 no third-party requests, self-hosted fonts.
 
-Status: works locally against a test sign-in provider. Not deployed yet. Admin sign-in with
-Virtual Clubroom works once the Clubroom deploys its club-role sign-in (see "Sign-in" below).
+Status: live at https://ft-unix.club and https://blog.ft-unix.club. Admin sign-in with Virtual
+Clubroom is switched on once the site is registered there (see "Sign-in" below).
 
 ## Run it locally
 
@@ -66,10 +66,10 @@ Environment variables. Secrets come from files.
 
 Admins sign in with Virtual Clubroom (OpenID Connect, code flow with PKCE). The site stores no
 passwords. Someone is an admin when their membership of the club (`ft-unix` in the Clubroom) lists the
-`CONTENT_MODERATE` permission (`docs/DECISIONS.md` D-05). Roles are read at each sign-in;
+`CONTENT_MODERATE` permission (`docs/DECISIONS.md` D-05, D-19: club owners always have it). Roles are read at each sign-in;
 sessions last 12 hours.
 
-To set it up, a club owner registers the site in Virtual Clubroom under Settings › Your apps, as
+To set it up, a club owner registers the site in Virtual Clubroom under Settings › Developer › Your apps, as
 a confidential app at `https://clubroom.ft-unix.club` with the redirect URI `https://ft-unix.club/auth/callback`, then puts the
 client secret in a file on the server. The site asks for the scope `clubs:roles`. Someone
 who unticks it on the Clubroom's consent page signs in without admin access.

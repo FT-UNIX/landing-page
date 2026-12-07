@@ -66,11 +66,12 @@ Then from anywhere: `curl -sI https://ft-unix.club/ https://blog.ft-unix.club/ |
 ## 4. Turn on admin sign-in (after Virtual Clubroom releases sign-in for apps)
 
 1. A club owner registers the site in Virtual Clubroom (`https://clubroom.ft-unix.club`),
-   Settings, Your apps: a confidential app with the redirect URIs
+   Settings, Developer, Your apps (`/settings/developer#apps`): a confidential app with the redirect URIs
    `https://ft-unix.club/auth/callback` and `http://127.0.0.1:8080/auth/callback`.
 2. On the server, put the client secret in `~/landing-page/client.secret`
    (`cat > client.secret`, paste, Enter, Ctrl-D, then `chmod 644 client.secret`; the container's
-   user must be able to read it, and only the folder's owner can reach the folder).
+   user must be able to read it, and the home folder (mode 700) keeps everyone else out).
+   In `env`, set `UNIXCLUB_CLIENT_ID` to the client id the Clubroom shows.
 3. In `compose.yaml`, uncomment the `client.secret` line. In `env`, uncomment
    `UNIXCLUB_ISSUER` and `UNIXCLUB_SECRET_FILE`. Then `docker compose up -d`. The site checks the
    Clubroom at start and stops if it cannot reach it, so `docker compose logs` shows any problem.
