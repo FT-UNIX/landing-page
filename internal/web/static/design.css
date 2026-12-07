@@ -1038,12 +1038,12 @@ textarea.e-title { resize: none; field-sizing: content; min-height: 1lh; overflo
 }
 
 /* Tall: a phone screenshot, rounded like the device, caption underneath. */
-.c-shot--tall { width: min(16rem, 72%); margin-inline: auto; text-align: center; }
+.c-prose .c-shot--tall { width: min(16rem, 72%); margin-inline: auto; text-align: center; }
 .c-prose .c-shot--tall img { border-radius: 1.75rem; border: 1px solid var(--t-line-strong); }
 .c-shot--tall figcaption { margin-top: var(--s); }
 
 /* Side: a small window. */
-.c-shot--side { width: min(26rem, 100%); margin-inline: auto; }
+.c-prose .c-shot--side { width: min(26rem, 100%); margin-inline: auto; }
 
 /* Tiles: windows side by side with i3-style gaps, the row as wide as the cover. */
 .c-shots { display: grid; gap: calc(var(--s) * 2); align-items: start; margin: 2em 0; clear: both; }
@@ -1058,9 +1058,10 @@ textarea.e-title { resize: none; field-sizing: content; min-height: 1lh; overflo
 
 /* Wide screens: tall and side images float right, flush with the column edge, and the text wraps around them. */
 @media (min-width: 64rem) {
-  .c-shot--tall, .c-shot--side { float: right; clear: right; margin: 0.35em 0 1.25em calc(var(--s) * 4); }
-  .c-shot--tall { width: 16rem; }
-  .c-shot--side { width: 42%; }
+  /* .c-prose prefix: beats the older ".c-prose figure { margin-inline: 0 }", which otherwise ate the gutter. */
+  .c-prose .c-shot--tall, .c-prose .c-shot--side { float: right; clear: right; margin: 0.35em 0 1.25em calc(var(--s) * 4); }
+  .c-prose .c-shot--tall { width: 16rem; }
+  .c-prose .c-shot--side { width: 42%; }
   /* A list or code block never squeezes in beside a floated image. */
   .c-prose ul, .c-prose ol, .c-prose pre, .c-prose .c-code, .c-prose blockquote { display: flow-root; }
 }
@@ -1114,3 +1115,8 @@ html.has-viewer { overflow: hidden; }
   @keyframes c-viewer-in { from { opacity: 0; } }
 }
 @media (max-width: 30rem) { .c-viewer__close kbd { display: none; } }
+
+/* Short pages (empty blog, 404, a one-paragraph post): the footer and its status line sit at the bottom of the
+   window, like a real editor's, instead of floating mid-screen with empty page below. 2026-12-07. */
+body:has(> .c-footer) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body:has(> .c-footer) > main { flex: 1 0 auto; }

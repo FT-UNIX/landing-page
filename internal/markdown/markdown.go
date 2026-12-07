@@ -46,8 +46,10 @@ var md = goldmark.New(
 
 var policy = func() *bluemonday.Policy {
 	p := bluemonday.UGCPolicy()
-	p.AllowAttrs("class").Matching(regexp.MustCompile(`^(c-window c-code|c-window__bar|c-window__title|c-window__body|c-dots|c-copy|c-anchor)$`)).
+	p.AllowAttrs("class").Matching(regexp.MustCompile(`^(c-window c-code|c-window__bar|c-window__title|c-window__body|c-dots|c-copy|c-anchor|c-shots|c-shot__title)$`)).
 		OnElements("div", "span", "button", "a")
+	p.AllowAttrs("class").Matching(regexp.MustCompile(`^c-shot c-shot--(tall|window|window c-shot--side|window c-shot--wide)$`)).OnElements("figure")
+	p.AllowAttrs("class").Matching(regexp.MustCompile(`^c-shot__bar$`)).OnElements("figcaption")
 	p.AllowAttrs("type").Matching(regexp.MustCompile(`^button$`)).OnElements("button")
 	p.AllowAttrs("aria-hidden").Matching(regexp.MustCompile(`^true$`)).OnElements("span")
 	p.AllowAttrs("aria-label").OnElements("a")
@@ -102,6 +104,7 @@ func RenderWith(src string, size SizeFunc) Result {
 		}
 		return ast.WalkContinue, nil
 	})
+	layoutShots(doc, []byte(src))
 	if err := md.Renderer().Render(&buf, []byte(src), doc); err != nil {
 		return Result{HTML: "<p>This post could not be rendered.</p>"}
 	}
@@ -123,6 +126,8 @@ func (r *nodes) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 	reg.Register(ast.KindFencedCodeBlock, r.code)
 	reg.Register(ast.KindCodeBlock, r.code)
 	reg.Register(ast.KindImage, r.image)
+	reg.Register(kindShot, r.shot)
+	reg.Register(kindShots, r.shots)
 }
 
 func (r *nodes) heading(w util.BufWriter, src []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
