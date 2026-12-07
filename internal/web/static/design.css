@@ -1002,3 +1002,115 @@ textarea.e-title { resize: none; field-sizing: content; min-height: 1lh; overflo
 .m-drop .a-form { max-width: 32rem; margin-inline: auto; text-align: left; }
 /* Phones: on a short page (api tokens) the extra height went to the top bar too. Give it all to the content. */
 @media (max-width: 52rem) { .a-shell { grid-template-rows: auto 1fr; } }
+
+/* ------------------------------------------------------------------ */
+/* Screenshots in posts, laid out by shape (2026-12-07 proposal).
+   The renderer picks the class from the image's width and height:
+   - c-shot--tall    portrait, at least 1.6 times taller than wide (a phone): floats beside the text.
+   - c-shot--side    roughly square or portrait (0.9 to 1.6): a small window beside the text.
+   - c-shot--window  landscape: a terminal window across the text column, caption in the title bar.
+   - c-shot--wide    landscape and at least 2400 px wide (a whole screen): the window breaks out to cover width.
+   - c-shots         two or more images in a row: tiled side by side, like windows in a tiling WM.
+   Captions come from the Markdown title: ![alt](src "caption"). The alt text stays on the image.
+   On phones everything stacks in the column. */
+.c-prose { display: flow-root; }  /* floats never stick out of the post */
+.c-shot { margin: 2em 0; }
+.c-prose .c-shot img { display: block; width: 100%; height: auto; max-height: none; margin: 0; border: 0; border-radius: 0; }
+.c-shot a { display: block; text-decoration: none; }
+.c-shot figcaption { font-family: var(--uc-font-mono); font-size: 0.8rem; line-height: 1.4; color: var(--t-muted); }
+
+/* Window frame: the same dark window as the rest of the site, in both themes. */
+.c-shot--window { background: var(--t-win-bg); border: 1px solid var(--t-win-edge); border-radius: var(--radius); overflow: hidden; clear: both; }
+.c-shot__bar {
+  display: flex; align-items: center; gap: calc(var(--s) * 1.5);
+  padding: var(--s) calc(var(--s) * 1.5);
+  background: var(--t-win-bar); border-bottom: 1px solid var(--uc-on-dark-hairline);
+  color: var(--uc-on-dark-muted);
+}
+.c-shot--window figcaption { color: var(--uc-on-dark-muted); }
+.c-shot__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-shot__title:empty { display: none; }
+
+/* Wide: a whole screen breaks out to the cover's width. */
+.c-article .c-shot--wide {
+  --bleed: min(var(--bleed-max), 100vw - calc(var(--s) * 6));
+  width: var(--bleed); max-width: none; margin-inline: calc((100% - var(--bleed)) / 2);
+}
+
+/* Tall: a phone screenshot, rounded like the device, caption underneath. */
+.c-shot--tall { width: min(16rem, 72%); margin-inline: auto; text-align: center; }
+.c-prose .c-shot--tall img { border-radius: 1.75rem; border: 1px solid var(--t-line-strong); }
+.c-shot--tall figcaption { margin-top: var(--s); }
+
+/* Side: a small window. */
+.c-shot--side { width: min(26rem, 100%); margin-inline: auto; }
+
+/* Tiles: windows side by side with i3-style gaps, the row as wide as the cover. */
+.c-shots { display: grid; gap: calc(var(--s) * 2); align-items: start; margin: 2em 0; clear: both; }
+.c-shots > .c-shot { margin: 0; }
+@media (min-width: 48rem) {
+  .c-shots { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .c-article .c-shots {
+    --bleed: min(var(--bleed-max), 100vw - calc(var(--s) * 6));
+    width: var(--bleed); max-width: none; margin-inline: calc((100% - var(--bleed)) / 2);
+  }
+}
+
+/* Wide screens: tall and side images float right, flush with the column edge, and the text wraps around them. */
+@media (min-width: 64rem) {
+  .c-shot--tall, .c-shot--side { float: right; clear: right; margin: 0.35em 0 1.25em calc(var(--s) * 4); }
+  .c-shot--tall { width: 16rem; }
+  .c-shot--side { width: 42%; }
+  /* A list or code block never squeezes in beside a floated image. */
+  .c-prose ul, .c-prose ol, .c-prose pre, .c-prose .c-code, .c-prose blockquote { display: flow-root; }
+}
+
+/* --------------------------------------------------------------------------------------------------------------
+   Image viewer, 2026-12-07. A plain click on a post image opens it over the page (theme.js builds the <dialog>)
+   instead of leaving the post. Always dark, like the terminal windows. The bar holds the caption, a "full size"
+   link that opens the file in a new tab, and the close button. Any click closes.
+   -------------------------------------------------------------------------------------------------------------- */
+.c-prose a:has(> img:only-child) { cursor: zoom-in; }
+html.has-viewer { overflow: hidden; }
+.c-viewer {
+  --t-muted: var(--uc-on-dark-muted);
+  --t-line-strong: var(--uc-on-dark-border);
+  --t-focus: var(--uc-color-orange);
+  --t-win-edge: var(--uc-on-dark-hairline);
+  position: fixed; inset: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: transparent;
+  color: var(--t-win-fg);
+  cursor: zoom-out;
+}
+.c-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.c-viewer::backdrop { background: var(--uc-color-dark); }
+.c-viewer__bar {
+  display: flex; align-items: center; gap: calc(var(--s) * 2);
+  padding: var(--s) calc(var(--s) * 2);
+  background: var(--t-win-bar);
+  border-bottom: 1px solid var(--t-win-edge);
+  font-family: var(--uc-font-mono); font-size: 0.875rem;
+  cursor: default;
+}
+.c-viewer__cap { min-width: 0; margin: 0; margin-inline-end: auto; color: var(--t-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-viewer__cap[hidden] + .c-viewer__orig { margin-inline-start: auto; }
+.c-viewer__orig { color: var(--t-win-fg); }
+.c-viewer__orig, .c-viewer__close { white-space: nowrap; flex: none; }
+.c-viewer__close {
+  font: inherit; color: var(--t-win-fg);
+  background: none; border: 1px solid var(--t-line-strong); border-radius: var(--radius);
+  padding: 0.25em 0.6em; cursor: pointer;
+}
+.c-viewer__close kbd { color: var(--t-muted); font-size: 0.85em; }
+.c-viewer__img {
+  place-self: center;
+  max-width: calc(100% - var(--s) * 4); max-height: calc(100% - var(--s) * 4);
+  width: auto; height: auto; object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .c-viewer[open], .c-viewer[open]::backdrop { animation: c-viewer-in 140ms ease-out; }
+  @keyframes c-viewer-in { from { opacity: 0; } }
+}
+@media (max-width: 30rem) { .c-viewer__close kbd { display: none; } }
