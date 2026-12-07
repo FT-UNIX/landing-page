@@ -45,6 +45,7 @@ Then build and start it (server):
 ```sh
 cd ~/landing-page
 install -m 600 env.example env                    # check the values in it
+install -m 644 /dev/null client.secret            # empty until sign-in is turned on (section 4)
 docker build -t landing-page:latest .
 docker compose up -d
 docker compose logs --tail 5                      # expect: msg=listening addr=0.0.0.0:8080
@@ -72,8 +73,7 @@ Then from anywhere: `curl -sI https://ft-unix.club/ https://blog.ft-unix.club/ |
    (`cat > client.secret`, paste, Enter, Ctrl-D, then `chmod 644 client.secret`; the container's
    user must be able to read it, and the home folder (mode 700) keeps everyone else out).
    In `env`, set `UNIXCLUB_CLIENT_ID` to the client id the Clubroom shows.
-3. In `compose.yaml`, uncomment the `client.secret` line. In `env`, uncomment
-   `UNIXCLUB_ISSUER` and `UNIXCLUB_SECRET_FILE`. Then `docker compose up -d`. The site checks the
+3. In `env`, uncomment `UNIXCLUB_ISSUER` and `UNIXCLUB_SECRET_FILE`. Then `docker compose up -d`. The site checks the
    Clubroom at start and stops if it cannot reach it, so `docker compose logs` shows any problem.
 
 ## 5. Updating

@@ -8,7 +8,7 @@ services:
     env_file: env
     volumes:
       - data:/data
-      # - ./client.secret:/run/secrets/client.secret:ro   # once sign-in is turned on
+      - ./client.secret:/run/secrets/client.secret:ro   # empty until sign-in is turned on
     networks: [tunnel]
     read_only: true
     cap_drop: [ALL]
